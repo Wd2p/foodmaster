@@ -7,7 +7,7 @@ import { PageHeader, useRestaurant } from "./AdminLayout";
 
 const SECTOR = { cozinha: "Cozinha", bar: "Bar", caixa: "Caixa" } as const;
 
-export default function PrintersPage() {
+export default function PrintersPage({ embedded = false }: { embedded?: boolean }) {
   const r = useRestaurant();
   const [list, setList] = useState<Printer[] | null>(null);
   const [f, setF] = useState({ name: "", sector: "cozinha" as Printer["sector"], host: "", port: "9100", paper: "80" });
@@ -30,7 +30,7 @@ export default function PrintersPage() {
 
   return (
     <>
-      <PageHeader kicker="Configuração" title="Impressoras" />
+      {!embedded && (<PageHeader kicker="Configuração" title="Impressoras" />)}
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="panel p-5">
           <h2 className="font-display text-lg font-semibold">Impressoras por setor</h2>

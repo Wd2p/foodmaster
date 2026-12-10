@@ -61,6 +61,7 @@ export default function OrdersPage() {
             <option value="cozinha">Cozinha</option>
             <option value="bar">Bar</option>
           </select>
+          <a className="btn btn-dark" href="/cozinha" target="_blank" rel="noreferrer">Abrir tela da cozinha</a>
           <button className="btn btn-ghost" onClick={() => setSound((s) => !s)} aria-label={sound ? "Desligar som" : "Ligar som"}>
             {sound ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>

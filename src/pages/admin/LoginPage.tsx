@@ -1,11 +1,13 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Logo } from "@/components/Logo";
 import { friendlyError } from "@/data/api";
 import { api } from "@/lib/api";
 
 export default function LoginPage() {
   const nav = useNavigate();
+  const [params] = useSearchParams();
+  const back = params.get("voltar");
   const [email, setEmail] = useState(api.mode === "demo" ? "demo@foodmaster.app" : "");
   const [password, setPassword] = useState(api.mode === "demo" ? "demo" : "");
   const [err, setErr] = useState<string | null>(null);
@@ -17,7 +19,7 @@ export default function LoginPage() {
     setErr(null);
     try {
       await api.signIn(email.trim(), password);
-      nav("/admin");
+      nav(back && /^\/[a-z]/.test(back) && !back.startsWith("//") ? back : "/admin");
     } catch (x) {
       setErr(friendlyError(x));
     } finally {

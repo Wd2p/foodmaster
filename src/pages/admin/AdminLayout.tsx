@@ -1,4 +1,4 @@
-import { BarChart3, ChefHat, LayoutGrid, LogOut, Printer, ScrollText, Settings, Truck, Users } from "lucide-react";
+import { BarChart3, Bike, ChefHat, LayoutGrid, LogOut, ScrollText, Settings, Truck } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
@@ -18,10 +18,9 @@ const NAV: { to: string; label: string; icon: typeof BarChart3; roles: Role[] }[
   { to: "/admin/painel", label: "Painel", icon: BarChart3, roles: ["owner", "manager", "cashier"] },
   { to: "/admin/mesas", label: "Mesas", icon: LayoutGrid, roles: ["owner", "manager", "cashier", "waiter"] },
   { to: "/admin/pedidos", label: "Pedidos", icon: ChefHat, roles: ["owner", "manager", "cashier", "waiter", "kitchen"] },
+  { to: "/admin/entregas", label: "Entregas", icon: Bike, roles: ["owner", "manager", "cashier"] },
   { to: "/admin/cardapio", label: "Cardápio", icon: ScrollText, roles: ["owner", "manager"] },
   { to: "/admin/delivery", label: "iFood e 99Food", icon: Truck, roles: ["owner", "manager", "cashier"] },
-  { to: "/admin/equipe", label: "Equipe e mesas", icon: Users, roles: ["owner", "manager"] },
-  { to: "/admin/impressoras", label: "Impressoras", icon: Printer, roles: ["owner", "manager"] },
   { to: "/admin/configuracoes", label: "Configurações", icon: Settings, roles: ["owner", "manager"] },
 ];
 
@@ -46,6 +45,7 @@ export default function AdminLayout() {
   if (!email) return <Navigate to="/admin/login" replace />;
   if (!current) return <div className="p-10 text-center text-muted-foreground">Seu usuário ainda não está vinculado a nenhum restaurante. Fale com a agência.</div>;
 
+  if (current.role === "kitchen") return <Navigate to="/cozinha" replace />; // cozinha usa só a tela dela
   const items = NAV.filter((n) => n.roles.includes(current.role));
   return (
     <Ctx.Provider value={current}>

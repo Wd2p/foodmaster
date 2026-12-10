@@ -51,7 +51,7 @@ export default function TablesPage() {
         </div>
       </PageHeader>
 
-      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Mesas abertas" value={String(stats.open)} hint={stats.people ? `${stats.people} pessoas` : undefined} />
         <Kpi label="Mesas livres" value={String(stats.free)} />
         <Kpi label="Contas fechadas hoje" value={String(data.closed_today)} hint={money(data.closed_today_total_cents)} />

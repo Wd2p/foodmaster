@@ -9,12 +9,14 @@ Produto da agência (EAR Company / Food Scalle) para restaurantes clientes. SaaS
 | Status do pedido em tempo real | `/pedido/:token` | pronto |
 | Assistente com IA (Claude) | botão no cardápio → Edge Function `assistente` | pronto, falta testar com chave real |
 | Painel (canal/dia, comissão, pratos) | `/admin/painel` | pronto |
-| Pedidos da cozinha/bar | `/admin/pedidos` | pronto |
+| Mesas (abertas/livres, consumo, observações, fechar conta) | `/admin/mesas` | pronto |
+| Tela da cozinha (esteira: em aberto → em produção → prontos) | `/cozinha` (acesso "Cozinha" cai direto nela) | pronto |
+| Pedidos do salão | `/admin/pedidos` | pronto |
+| Entregas (mapa ao vivo, entregadores, rastreio) | `/admin/entregas`, app `/entregador/:link`, cliente `/entrega/:token` | pronto, falta testar com celular real |
 | Cardápio (produtos, fotos, vídeos) | `/admin/cardapio` | pronto |
 | iFood/99Food (lançamento manual) | `/admin/delivery` | fase 1 (CSV/API na fase 2) |
-| Equipe, mesas e QR Codes | `/admin/equipe` | pronto |
-| Impressoras + agente | `/admin/impressoras`, `print-agent/` | pronto |
-| Pixel + API de Conversões + UTM | `/admin/configuracoes`, Edge Function `meta-conversao` | pronto, falta testar com Pixel real |
+| Configurações: restaurante, equipe (acessos + garçons + mesas/QR), entregadores, impressoras | `/admin/configuracoes?aba=…`, Edge Function `equipe-convite` | pronto |
+| Conectores: Meta (Pixel + API de Conversões + UTM), agente de impressão, IA | `/admin/configuracoes?aba=conectores`, Edge Function `meta-conversao` | pronto, falta testar com Pixel real |
 
 Sem `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` o app roda em **modo demonstração** (dados no navegador).
 
@@ -38,3 +40,9 @@ Identidade: fontes Fraunces / Hanken Grotesk / IBM Plex Mono e símbolo "F" do F
 - Comissão: % do garçom (padrão do restaurante = 8%) sobre pedidos do **salão** não cancelados atribuídos a ele (garçom da mesa).
 - Ranking de pratos soma salão + delivery (quando o lançamento traz itens).
 - Pagamento: no caixa ou com o garçom (o app não cobra).
+
+## Entregas: limites conhecidos
+- A localização vem do navegador do celular do entregador: só é enviada com o turno ativo **e a página aberta**. Rastreio em segundo plano com a tela bloqueada exige app nativo (fase futura).
+- Mapa: Leaflet + OpenStreetMap. O provedor de mapa padrão é o CARTO (`VITE_MAP_TILE_URL`/`VITE_MAP_TILE_ATTRIBUTION` trocam). Para uso comercial em escala, contratar um plano de mapas (CARTO, MapTiler, Stadia etc.).
+- Tempo de chegada é estimativa (linha reta × 1,35 na velocidade média do veículo), não rota real.
+- LGPD: rastro do entregador apagado em 30 dias e telefone/referência do cliente em 90 dias (`purge_delivery_data()`, agendada pelo pg_cron se estiver habilitado).

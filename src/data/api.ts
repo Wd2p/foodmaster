@@ -2,6 +2,8 @@ import type {
   AssistantReply, CartLine, Category, ChannelDay, ChatMessage, DiningTable, ExternalSale, MyRestaurant,
   OrderStatus, OrderStatusView, PlacedOrder, Printer, Product, StaffMember, StaffOrder, TableMenu, TableTab,
   TopProduct, Tracking, WaiterCommission, RestaurantSettings, TablesOverview,
+  Member, ConnectorStatus, Role,
+  Courier, CourierPosition, CourierSession, DeliveriesOverview, DeliveryInput, DeliveryStatus, DeliveryTracking,
 } from "./types";
 
 /** Contrato único de dados. Há duas implementações: Supabase (produção) e Demo (navegador). */
@@ -16,6 +18,13 @@ export interface Api {
   getTableTab(qrToken: string): Promise<TableTab>;
   askAssistant(qrToken: string, messages: ChatMessage[], cart: CartLine[]): Promise<AssistantReply>;
   sendConversion(publicToken: string): Promise<void>;
+  getDeliveryTracking(publicToken: string): Promise<DeliveryTracking | null>;
+
+  // ----- app do entregador (sem login, por link) -----
+  courierSession(token: string): Promise<CourierSession>;
+  courierSetShift(token: string, on: boolean): Promise<void>;
+  courierPing(token: string, pos: CourierPosition): Promise<boolean>;
+  courierUpdateDelivery(token: string, deliveryId: string, status: "a_caminho" | "entregue"): Promise<void>;
 
   // ----- equipe -----
   signIn(email: string, password: string): Promise<void>;
@@ -26,10 +35,24 @@ export interface Api {
   getSettings(restaurantId: string): Promise<RestaurantSettings>;
   saveSettings(restaurantId: string, s: Partial<RestaurantSettings>): Promise<void>;
   setMetaCapiToken(restaurantId: string, token: string, testCode?: string): Promise<void>;
+  connectorStatus(restaurantId: string): Promise<ConnectorStatus>;
+  disconnectMeta(restaurantId: string): Promise<void>;
+  listMembers(restaurantId: string): Promise<Member[]>;
+  inviteMember(restaurantId: string, email: string, role: Role): Promise<{ invited: boolean }>;
+  setMemberRole(restaurantId: string, userId: string, role: Role): Promise<void>;
+  removeMember(restaurantId: string, userId: string): Promise<void>;
 
   tablesOverview(restaurantId: string): Promise<TablesOverview>;
   setTabInfo(tabId: string, notes: string | null, people: number | null): Promise<void>;
   closeTab(tabId: string, paymentNote: string | null): Promise<void>;
+
+  deliveriesOverview(restaurantId: string): Promise<DeliveriesOverview>;
+  subscribeDeliveries(restaurantId: string, onChange: () => void): () => void;
+  saveDelivery(restaurantId: string, d: DeliveryInput): Promise<string>;
+  assignDelivery(deliveryId: string, courierId: string | null): Promise<void>;
+  setDeliveryStatus(deliveryId: string, status: DeliveryStatus): Promise<void>;
+  saveCourier(restaurantId: string, c: Partial<Courier> & { name: string }): Promise<void>;
+  createCourierLink(courierId: string): Promise<string>;
 
   listOrders(restaurantId: string, sinceIso: string): Promise<StaffOrder[]>;
   subscribeOrders(restaurantId: string, onChange: () => void): () => void;
@@ -71,6 +94,14 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("RESTAURANTE_INATIVO")) return "Cardápio indisponível no momento.";
   if (msg.includes("SEM_PERMISSAO")) return "Você não tem permissão para esta ação.";
   if (msg.includes("TRANSICAO_INVALIDA")) return "Esse status não pode ser aplicado agora.";
+  if (msg.includes("SO_DONO")) return "Só o dono pode dar ou tirar acesso de dono.";
+  if (msg.includes("ULTIMO_DONO")) return "O restaurante precisa de pelo menos um dono.";
+  if (msg.includes("NAO_ALTERA_PROPRIO_ACESSO")) return "Você não pode alterar o seu próprio acesso.";
+  if (msg.includes("CONVITE_FALHOU")) return "Não foi possível enviar o convite. Confira o e-mail.";
+  if (msg.includes("LINK_INVALIDO")) return "Este link de entregador não vale mais. Peça um novo ao restaurante.";
+  if (msg.includes("ENTREGA_JA_SAIU")) return "Essa entrega já saiu; não dá para trocar o entregador.";
+  if (msg.includes("ENTREGA_NAO_EDITAVEL")) return "Essa entrega já saiu e não pode ser editada.";
+  if (msg.includes("DADOS_INVALIDOS")) return "Preencha nome e endereço.";
   if (msg.includes("Invalid login")) return "E-mail ou senha incorretos.";
   return "Algo deu errado. Tente novamente.";
 }

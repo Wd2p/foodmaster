@@ -14,10 +14,12 @@ const DashboardPage = lazy(() => import("@/pages/admin/DashboardPage"));
 const OrdersPage = lazy(() => import("@/pages/admin/OrdersPage"));
 const MenuAdminPage = lazy(() => import("@/pages/admin/MenuAdminPage"));
 const DeliveryPage = lazy(() => import("@/pages/admin/DeliveryPage"));
-const TeamPage = lazy(() => import("@/pages/admin/TeamPage"));
-const PrintersPage = lazy(() => import("@/pages/admin/PrintersPage"));
 const SettingsPage = lazy(() => import("@/pages/admin/SettingsPage"));
 const TablesPage = lazy(() => import("@/pages/admin/TablesPage"));
+const KitchenPage = lazy(() => import("@/pages/cozinha/KitchenPage"));
+const DeliveriesPage = lazy(() => import("@/pages/admin/DeliveriesPage"));
+const CourierApp = lazy(() => import("@/pages/entregador/CourierApp"));
+const TrackingPage = lazy(() => import("@/pages/cliente/TrackingPage"));
 
 captureTracking();
 
@@ -29,16 +31,20 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/" element={<Home />} />
           <Route path="/m/:qr" element={<MenuPage />} />
           <Route path="/pedido/:token" element={<OrderStatusPage />} />
+          <Route path="/cozinha" element={<KitchenPage />} />
+          <Route path="/entregador/:token" element={<CourierApp />} />
+          <Route path="/entrega/:token" element={<TrackingPage />} />
           <Route path="/admin/login" element={<LoginPage />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="pedidos" replace />} />
             <Route path="painel" element={<DashboardPage />} />
             <Route path="mesas" element={<TablesPage />} />
+            <Route path="entregas" element={<DeliveriesPage />} />
             <Route path="pedidos" element={<OrdersPage />} />
             <Route path="cardapio" element={<MenuAdminPage />} />
             <Route path="delivery" element={<DeliveryPage />} />
-            <Route path="equipe" element={<TeamPage />} />
-            <Route path="impressoras" element={<PrintersPage />} />
+            <Route path="equipe" element={<Navigate to="/admin/configuracoes?aba=equipe" replace />} />
+            <Route path="impressoras" element={<Navigate to="/admin/configuracoes?aba=impressoras" replace />} />
             <Route path="configuracoes" element={<SettingsPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

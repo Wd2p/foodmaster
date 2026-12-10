@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Api } from "./api";
-import type { MyRestaurant, StaffOrder } from "./types";
+import type { DeliveryTracking, MyRestaurant, StaffOrder } from "./types";
 
 function must<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -65,13 +65,72 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     },
 
     getSettings: async (rid) =>
-      must(await sb.from("restaurants").select("id, name, slug, logo_url, cover_url, meta_pixel_id, service_fee_pct, default_commission_pct, ai_enabled").eq("id", rid).single()),
+      must(await sb.from("restaurants").select("id, name, slug, logo_url, cover_url, meta_pixel_id, service_fee_pct, default_commission_pct, ai_enabled, lat, lng, address").eq("id", rid).single()),
     async saveSettings(rid, s) {
       const { id: _id, slug: _slug, ...rest } = s;
       must(await sb.from("restaurants").update(rest).eq("id", rid));
     },
     async setMetaCapiToken(rid, token, testCode) {
       await rpc("set_meta_capi_token", { p_restaurant: rid, p_token: token, p_test_code: testCode ?? null });
+    },
+
+    getDeliveryTracking: (token) => rpc<DeliveryTracking>("get_delivery_tracking", { p_public_token: token }).catch(() => null),
+    courierSession: (token) => rpc("courier_session", { p_token: token }),
+    async courierSetShift(token, on) {
+      await rpc("courier_set_shift", { p_token: token, p_on: on });
+    },
+    courierPing: (token, p) =>
+      rpc("courier_ping", { p_token: token, p_lat: p.lat, p_lng: p.lng, p_accuracy: p.accuracy ?? null, p_heading: p.heading ?? null, p_speed: p.speed ?? null }),
+    async courierUpdateDelivery(token, id, status) {
+      await rpc("courier_update_delivery", { p_token: token, p_delivery: id, p_status: status });
+    },
+    deliveriesOverview: (rid) => rpc("deliveries_overview", { p_restaurant: rid }),
+    subscribeDeliveries(rid, onChange) {
+      const ch = sb
+        .channel(`deliveries-${rid}`)
+        .on("postgres_changes", { event: "*", schema: "public", table: "couriers", filter: `restaurant_id=eq.${rid}` }, onChange)
+        .on("postgres_changes", { event: "*", schema: "public", table: "deliveries", filter: `restaurant_id=eq.${rid}` }, onChange)
+        .subscribe();
+      const timer = setInterval(onChange, 20000); // rede de segurança se o realtime cair
+      return () => {
+        clearInterval(timer);
+        void sb.removeChannel(ch);
+      };
+    },
+    saveDelivery: (rid, d) => rpc("save_delivery", { p_restaurant: rid, p: d }),
+    async assignDelivery(id, courierId) {
+      await rpc("assign_delivery", { p_delivery: id, p_courier: courierId });
+    },
+    async setDeliveryStatus(id, status) {
+      await rpc("set_delivery_status", { p_delivery: id, p_status: status });
+    },
+    async saveCourier(rid, c) {
+      const row = { restaurant_id: rid, name: c.name, phone: c.phone ?? null, vehicle: c.vehicle ?? "moto", active: c.active ?? true };
+      if (c.id) must(await sb.from("couriers").update(row).eq("id", c.id));
+      else must(await sb.from("couriers").insert(row));
+    },
+    createCourierLink: (id) => rpc("create_courier_link", { p_courier: id }),
+
+    connectorStatus: (rid) => rpc("connector_status", { p_restaurant: rid }),
+    async disconnectMeta(rid) {
+      await rpc("disconnect_meta", { p_restaurant: rid });
+    },
+    listMembers: (rid) => rpc("list_members", { p_restaurant: rid }),
+    async inviteMember(rid, email, role) {
+      const { data, error } = await sb.functions.invoke("equipe-convite", {
+        body: { restaurant_id: rid, email, role, redirect_to: `${location.origin}/admin/login` },
+      });
+      if (error) {
+        const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+        throw new Error(body?.error ?? error.message);
+      }
+      return { invited: !!data?.invited };
+    },
+    async setMemberRole(rid, uid, role) {
+      await rpc("set_member_role", { p_restaurant: rid, p_user: uid, p_role: role });
+    },
+    async removeMember(rid, uid) {
+      await rpc("remove_member", { p_restaurant: rid, p_user: uid });
     },
 
     tablesOverview: (rid) => rpc("tables_overview", { p_restaurant: rid }),

@@ -5,7 +5,7 @@ import type { DiningTable, StaffMember } from "@/data/types";
 import { api } from "@/lib/api";
 import { PageHeader, useRestaurant } from "./AdminLayout";
 
-export default function TeamPage() {
+export default function TeamPage({ embedded = false }: { embedded?: boolean }) {
   const r = useRestaurant();
   const [staff, setStaff] = useState<StaffMember[] | null>(null);
   const [tables, setTables] = useState<DiningTable[]>([]);
@@ -25,7 +25,7 @@ export default function TeamPage() {
 
   return (
     <>
-      <PageHeader kicker="Operação" title="Equipe e mesas" />
+      {!embedded && <PageHeader kicker="Operação" title="Equipe e mesas" />}
       <div className="grid gap-6 xl:grid-cols-2">
         <section className="panel p-5">
           <h2 className="font-display text-lg font-semibold">Garçons</h2>

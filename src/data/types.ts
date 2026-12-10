@@ -118,6 +118,9 @@ export interface RestaurantSettings {
   service_fee_pct: number;
   default_commission_pct: number;
   ai_enabled: boolean;
+  lat?: number | null;
+  lng?: number | null;
+  address?: string | null;
 }
 
 export interface TableOverviewOrder {
@@ -236,4 +239,116 @@ export interface TopProduct {
   revenue_cents: number;
   salao_qty: number;
   delivery_qty: number;
+}
+
+// ----- Entregas -----
+export type DeliveryStatus = "aguardando" | "atribuida" | "a_caminho" | "entregue" | "cancelada";
+export type Vehicle = "moto" | "bike" | "carro" | "a_pe";
+export type LatLng = [number, number];
+
+export interface Courier {
+  id: string;
+  name: string;
+  phone: string | null;
+  vehicle: Vehicle;
+  active: boolean;
+  on_shift: boolean;
+  lat: number | null;
+  lng: number | null;
+  accuracy: number | null;
+  heading: number | null;
+  speed: number | null;
+  last_seen_at: string | null;
+  has_link: boolean;
+  trail: LatLng[];
+}
+
+export interface Delivery {
+  id: string;
+  public_token: string;
+  short_code: string;
+  channel: Channel;
+  order_ref: string | null;
+  customer_name: string;
+  customer_phone: string | null;
+  address: string;
+  address_notes: string | null;
+  dest_lat: number | null;
+  dest_lng: number | null;
+  total_cents: number;
+  payment_note: string | null;
+  courier_id: string | null;
+  status: DeliveryStatus;
+  created_at: string;
+  assigned_at: string | null;
+  picked_up_at: string | null;
+  delivered_at: string | null;
+}
+
+export interface RestaurantPlace {
+  name: string;
+  lat: number | null;
+  lng: number | null;
+  address: string | null;
+}
+
+export interface DeliveriesOverview {
+  restaurant: RestaurantPlace;
+  couriers: Courier[];
+  deliveries: Delivery[];
+}
+
+export type DeliveryInput = Pick<Delivery, "customer_name" | "address" | "channel"> &
+  Partial<Pick<Delivery, "id" | "order_ref" | "customer_phone" | "address_notes" | "dest_lat" | "dest_lng" | "total_cents" | "payment_note">>;
+
+export type CourierDelivery = Pick<Delivery, "id" | "short_code" | "status" | "customer_name" | "customer_phone" | "address" | "address_notes" |
+  "dest_lat" | "dest_lng" | "total_cents" | "payment_note" | "channel" | "order_ref">;
+
+export interface CourierSession {
+  courier: { id: string; name: string; on_shift: boolean; vehicle: Vehicle };
+  restaurant: RestaurantPlace;
+  deliveries: CourierDelivery[];
+}
+
+export interface CourierPosition {
+  lat: number;
+  lng: number;
+  accuracy?: number | null;
+  heading?: number | null;
+  speed?: number | null;
+}
+
+export interface DeliveryTracking {
+  short_code: string;
+  status: DeliveryStatus;
+  restaurant: string;
+  restaurant_lat: number | null;
+  restaurant_lng: number | null;
+  dest_lat: number | null;
+  dest_lng: number | null;
+  courier_name: string | null;
+  vehicle: Vehicle | null;
+  courier_lat: number | null;
+  courier_lng: number | null;
+  courier_seen_at: string | null;
+  created_at: string;
+  picked_up_at: string | null;
+  delivered_at: string | null;
+}
+
+// ----- Configurações: acessos e conectores -----
+export interface Member {
+  user_id: string;
+  email: string;
+  role: Role;
+  created_at: string;
+}
+export interface ConnectorStatus {
+  meta_pixel: boolean;
+  meta_capi: boolean;
+  meta_test_mode: boolean;
+  meta_updated_at: string | null;
+  meta_last_event_at: string | null;
+  print_agents: number;
+  print_agent_seen_at: string | null;
 }
