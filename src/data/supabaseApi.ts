@@ -64,6 +64,16 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       return list;
     },
 
+    getSettings: async (rid) =>
+      must(await sb.from("restaurants").select("id, name, slug, logo_url, cover_url, meta_pixel_id, service_fee_pct, default_commission_pct, ai_enabled").eq("id", rid).single()),
+    async saveSettings(rid, s) {
+      const { id: _id, slug: _slug, ...rest } = s;
+      must(await sb.from("restaurants").update(rest).eq("id", rid));
+    },
+    async setMetaCapiToken(rid, token, testCode) {
+      await rpc("set_meta_capi_token", { p_restaurant: rid, p_token: token, p_test_code: testCode ?? null });
+    },
+
     async listOrders(rid, since) {
       const rows = must(
         await sb

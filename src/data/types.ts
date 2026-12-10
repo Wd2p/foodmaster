@@ -108,6 +108,18 @@ export interface AssistantReply {
   split?: import("../../supabase/functions/_shared/split").SplitResult | null;
 }
 
+export interface RestaurantSettings {
+  id: string;
+  name: string;
+  slug: string;
+  logo_url: string | null;
+  cover_url: string | null;
+  meta_pixel_id: string | null;
+  service_fee_pct: number;
+  default_commission_pct: number;
+  ai_enabled: boolean;
+}
+
 // ---------- equipe ----------
 export interface MyRestaurant {
   id: string;

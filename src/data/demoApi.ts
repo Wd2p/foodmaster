@@ -246,6 +246,15 @@ export function createDemoApi(): Api {
     async currentUserEmail() { return "demo@foodmaster.app"; },
     async myRestaurants() { return [{ id: RID, name: restaurant.name, slug: restaurant.slug, role: "owner" }]; },
 
+    async getSettings() {
+      return { id: RID, name: restaurant.name, slug: restaurant.slug, logo_url: restaurant.logo_url, cover_url: restaurant.cover_url,
+        meta_pixel_id: restaurant.meta_pixel_id, service_fee_pct: restaurant.service_fee_pct, default_commission_pct: 8, ai_enabled: restaurant.ai_enabled };
+    },
+    async saveSettings(_rid, s) {
+      Object.assign(restaurant, s);
+    },
+    async setMetaCapiToken() { await wait(); },
+
     async listOrders(_rid, since) {
       return db.orders.filter((o) => o.created_at >= since).map(({ public_token: _p, table_id: _t, tab_open: _o, ...o }) => o);
     },

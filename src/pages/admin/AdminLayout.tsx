@@ -1,4 +1,4 @@
-import { BarChart3, ChefHat, LogOut, Printer, ScrollText, Truck, Users } from "lucide-react";
+import { BarChart3, ChefHat, LogOut, Printer, ScrollText, Settings, Truck, Users } from "lucide-react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { NavLink, Navigate, Outlet, useNavigate } from "react-router-dom";
 import { Logo } from "@/components/Logo";
@@ -21,6 +21,7 @@ const NAV: { to: string; label: string; icon: typeof BarChart3; roles: Role[] }[
   { to: "/admin/delivery", label: "iFood e 99Food", icon: Truck, roles: ["owner", "manager", "cashier"] },
   { to: "/admin/equipe", label: "Equipe e mesas", icon: Users, roles: ["owner", "manager"] },
   { to: "/admin/impressoras", label: "Impressoras", icon: Printer, roles: ["owner", "manager"] },
+  { to: "/admin/configuracoes", label: "Configurações", icon: Settings, roles: ["owner", "manager"] },
 ];
 
 export default function AdminLayout() {

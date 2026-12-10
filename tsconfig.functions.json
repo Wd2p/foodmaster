@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "types": [], "lib": ["ES2022", "DOM"] },
+  "include": ["supabase/functions/_shared/*.ts", "supabase/functions/assistente/core.ts", "supabase/functions/_shared/*.ts"],
+  "exclude": ["**/*.test.ts"]
+}
