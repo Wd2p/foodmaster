@@ -17,7 +17,7 @@ export function Sheet({ open, onClose, title, children, footer }: { open: boolea
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <button aria-label="Fechar" className="absolute inset-0 bg-black/70" onClick={onClose} />
+      <button aria-label="Fechar" className="absolute inset-0 bg-black/50 backdrop-blur-[2px]" onClick={onClose} />
       <div className="animate-sheet relative flex max-h-[92dvh] w-full max-w-lg flex-col rounded-t-3xl border border-border bg-surface-2 sm:rounded-3xl">
         <div className="flex items-center justify-between gap-3 px-5 pb-2 pt-4">
           <div className="min-w-0 font-display text-lg font-semibold">{title}</div>

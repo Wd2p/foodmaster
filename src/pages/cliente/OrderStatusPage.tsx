@@ -42,7 +42,7 @@ export default function OrderStatusPage() {
         <Link to={`/m/${lastQr}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground"><ArrowLeft size={16} /> Voltar ao cardápio</Link>
       )}
       <p className="kicker mt-6">{order.restaurant}{order.table ? ` · ${order.table}` : ""}</p>
-      <h1 className="font-display text-3xl font-black uppercase">Pedido #{order.short_code}</h1>
+      <h1 className="font-display text-3xl font-semibold">Pedido #{order.short_code}</h1>
 
       {order.status === "cancelado" ? (
         <div className="panel mt-6 border-destructive/40 p-5 text-destructive">Este pedido foi cancelado. Fale com o garçom.</div>

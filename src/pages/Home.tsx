@@ -8,7 +8,7 @@ export default function Home() {
       <Logo />
       <div>
         <p className="kicker">Cardápio digital inteligente</p>
-        <h1 className="mt-2 font-display text-4xl font-black uppercase">Food Master</h1>
+        <h1 className="mt-2 font-display text-4xl font-semibold">Food Master</h1>
         <p className="mx-auto mt-3 max-w-sm text-muted-foreground">Pedido pelo celular, status em tempo real, assistente com IA e painel de desempenho por canal.</p>
       </div>
       <div className="flex flex-wrap justify-center gap-3">

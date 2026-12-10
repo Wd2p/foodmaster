@@ -48,7 +48,7 @@ export default function AdminLayout() {
   return (
     <Ctx.Provider value={current}>
       <div className="flex min-h-dvh">
-        <aside className="hidden w-60 shrink-0 flex-col border-r border-border bg-surface p-4 md:flex">
+        <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-border bg-surface p-5 md:flex">
           <Logo />
           {list.length > 1 ? (
             <select className="input mt-6" value={current.id} onChange={(e) => { const r = list.find((x) => x.id === e.target.value)!; localStorage.setItem("fm_restaurant", r.id); setCurrent(r); }}>
@@ -59,7 +59,7 @@ export default function AdminLayout() {
           )}
           <nav className="mt-6 space-y-1">
             {items.map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-accent text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => `flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium ${isActive ? "bg-accent font-semibold text-primary-ink" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
                 <n.icon size={18} /> {n.label}
               </NavLink>
             ))}
@@ -78,17 +78,17 @@ export default function AdminLayout() {
           {/* navegação mobile */}
           <nav className="glass no-scrollbar sticky top-0 z-30 flex gap-1 overflow-x-auto border-b border-border p-2 md:hidden">
             {items.map((n) => (
-              <NavLink key={n.to} to={n.to} className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${isActive ? "bg-accent text-primary" : "text-muted-foreground"}`}>
+              <NavLink key={n.to} to={n.to} className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium ${isActive ? "bg-accent text-primary-ink" : "text-muted-foreground"}`}>
                 <n.icon size={16} /> {n.label}
               </NavLink>
             ))}
           </nav>
           {api.mode === "demo" && (
-            <div className="border-b border-warning/30 bg-warning/10 px-6 py-2 text-xs text-warning">
+            <div className="border-b border-border bg-muted px-6 py-2 text-xs text-muted-foreground">
               Modo demonstração: dados fictícios salvos só neste navegador. Conecte o Supabase para usar de verdade.
             </div>
           )}
-          <main className="p-4 md:p-8"><Outlet /></main>
+          <main className="mx-auto max-w-7xl p-4 md:p-10"><Outlet /></main>
         </div>
       </div>
     </Ctx.Provider>
@@ -100,7 +100,7 @@ export function PageHeader({ kicker, title, children }: { kicker: string; title:
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
         <p className="kicker">{kicker}</p>
-        <h1 className="font-display text-3xl font-black uppercase tracking-[0.02em]">{title}</h1>
+        <h1 className="font-display text-3xl font-semibold">{title}</h1>
       </div>
       {children}
     </div>

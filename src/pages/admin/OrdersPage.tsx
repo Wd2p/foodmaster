@@ -71,7 +71,7 @@ export default function OrdersPage() {
         {COLUMNS.map((col) => {
           const list = visible.filter((o) => o.status === col.status);
           return (
-            <section key={col.status} className="rounded-2xl bg-surface p-3">
+            <section key={col.status} className="rounded-2xl bg-muted/60 p-3">
               <h2 className="mb-3 flex items-center justify-between px-1 font-display text-lg font-semibold">
                 {col.title} <span className="rounded-full bg-muted px-2.5 py-0.5 font-mono text-sm">{list.length}</span>
               </h2>
@@ -84,7 +84,7 @@ export default function OrdersPage() {
                     <article key={o.id} className={`panel animate-in-up p-4 ${late ? "border-destructive/60" : ""}`}>
                       <header className="flex items-start justify-between gap-2">
                         <div>
-                          <p className="font-display text-xl font-black">#{o.short_code}</p>
+                          <p className="font-display text-xl font-semibold">#{o.short_code}</p>
                           <p className="text-sm text-muted-foreground">{o.table_label ?? CHANNEL_LABEL[o.channel]}{o.customer_name ? ` · ${o.customer_name}` : ""}</p>
                         </div>
                         <span className={`font-mono text-sm ${late ? "text-destructive" : "text-muted-foreground"}`}>{timeAgo(o.created_at)}</span>

@@ -14,6 +14,7 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
@@ -27,30 +28,55 @@
 }
 
 :root {
+  /* Food Master — claro: branco + laranja + preto */
   --radius: 10px;
-  --background: #12100e;
-  --foreground: #f4ece1;
-  --surface: #161310;
-  --surface-2: #1a1714;
-  --card: #1a1714;
-  --primary: #ff6608;
-  --primary-foreground: #1a0d04;
-  --primary-soft: #ff9a57;
-  --muted: #241f1b;
-  --muted-foreground: #a89d91;
-  --accent: #2a1a10;
-  --destructive: #ff7a62;
-  --success: #6fd39b;
-  --warning: #f2b45a;
-  --info: #8fb8d9;
-  --border: #2e2823;
-  --border-strong: #3a332d;
-  --subtle: #7d7268;
+  --background: #ffffff;
+  --foreground: #121110;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --card: #ffffff;
+  --primary: #ff6608;            /* preenchimentos (botões, abas, barras) */
+  --primary-foreground: #121110; /* texto preto sobre laranja: contraste 7:1 */
+  --primary-ink: #c2410c;        /* laranja para TEXTO sobre branco (contraste AA) */
+  --primary-soft: #c2410c;
+  --muted: #f4f2ef;
+  --muted-foreground: #5c5650;
+  --accent: #fff0e6;
+  --destructive: #c8321f;
+  --success: #12805c;
+  --warning: #a15c07;
+  --info: #1f6fd1;
+  --border: #eeebe7;
+  --border-strong: #d4cdc5;
+  --subtle: #8a837c;
   --gradient-brand: linear-gradient(135deg, #ff7a24, #ff6608);
-  --gradient-surface: linear-gradient(180deg, #1a1714, #171411);
-  --shadow-card: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 16px 40px -20px rgb(0 0 0 / 0.7);
-  --shadow-brand: 0 0 0 1px rgb(255 102 8 / 0.3), 0 12px 32px -10px rgb(255 102 8 / 0.25);
+  --gradient-surface: linear-gradient(180deg, #ffffff, #ffffff);
+  --shadow-card: 0 1px 2px rgb(18 17 16 / 0.04);
+  --shadow-brand: 0 8px 24px -12px rgb(255 102 8 / 0.45);
+  --glass: rgb(255 255 255 / 0.88);
+  color-scheme: light;
+}
+
+/* Blocos pretos (topo do cardápio, menu lateral do painel) */
+.theme-dark {
+  --background: #121110;
+  --foreground: #f6f2ec;
+  --surface: #121110;
+  --surface-2: #1b1917;
+  --card: #1b1917;
+  --primary-ink: #ff7a24;
+  --primary-soft: #ff9a57;
+  --muted: #262320;
+  --muted-foreground: #b3aaa0;
+  --accent: #2a1a10;
+  --border: #2e2a26;
+  --border-strong: #3d3832;
+  --subtle: #8a837c;
+  --gradient-surface: linear-gradient(180deg, #1b1917, #171513);
+  --glass: rgb(18 17 16 / 0.85);
   color-scheme: dark;
+  background-color: var(--background);
+  color: var(--foreground);
 }
 
 @layer base {
@@ -62,8 +88,7 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    background-image: radial-gradient(1200px 600px at 80% -10%, rgb(255 102 8 / 0.06), transparent 60%);
-    background-attachment: fixed;
+        background-attachment: fixed;
     min-height: 100dvh;
   }
   h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; }
@@ -74,7 +99,7 @@
 
 @utility kicker {
   font-size: 0.7rem; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.22em; color: var(--color-primary);
+  letter-spacing: 0.22em; color: var(--color-primary-ink);
 }
 @utility field-label {
   font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
@@ -87,12 +112,12 @@
   .panel {
     background: var(--gradient-surface);
     border: 1px solid var(--color-border);
-    border-radius: 14px;
+    border-radius: 16px;
     box-shadow: var(--shadow-card);
   }
   .shadow-brand { box-shadow: var(--shadow-brand); }
   .glass {
-    background: rgb(26 23 20 / 0.8);
+    background: var(--glass);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
@@ -116,6 +141,7 @@
   .btn:disabled { opacity: .5; }
   .btn-primary { background: var(--gradient-brand); color: var(--color-primary-foreground); }
   .btn-ghost { background: var(--color-muted); color: var(--color-foreground); }
+  .btn-dark { background: #121110; color: #ffffff; }
   .btn-outline { border: 1px solid var(--color-border-strong); color: var(--color-foreground); }
   @media (prefers-reduced-motion: reduce) { .animate-in-up, .animate-sheet { animation: none; } }
 }

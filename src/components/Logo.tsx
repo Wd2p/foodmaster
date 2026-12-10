@@ -1,7 +1,7 @@
 // Mesmo símbolo "F" e lettering do Nexus Food Scalle, com o nome do produto: Food Master.
 export function LogoF({ className = "h-7 w-8" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 160 140" aria-hidden="true" className={`text-primary ${className}`}>
+    <svg viewBox="0 0 160 140" aria-hidden="true" className={`text-primary-ink ${className}`}>
       <path
         fillRule="evenodd"
         fill="currentColor"

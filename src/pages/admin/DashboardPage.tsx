@@ -5,8 +5,8 @@ import { api } from "@/lib/api";
 import { CHANNEL_LABEL, daysAgoLocal, firstOfMonthLocal, money, todayLocal } from "@/lib/format";
 import { PageHeader, useRestaurant } from "./AdminLayout";
 
-// Paleta categórica validada (CVD e contraste) sobre a superfície escura #1a1714.
-const CHANNEL_COLOR: Record<Channel, string> = { salao: "#ff6608", ifood: "#4c9be8", "99food": "#b58b14", outro: "#9d7bea" };
+// Paleta categórica validada (daltonismo) sobre fundo branco; legenda + tabela dão o rótulo.
+const CHANNEL_COLOR: Record<Channel, string> = { salao: "#ff6608", ifood: "#1f6fd1", "99food": "#a87d00", outro: "#7c4dda" };
 const CHANNELS: Channel[] = ["salao", "ifood", "99food", "outro"];
 
 const PERIODS = [
@@ -81,7 +81,7 @@ export default function DashboardPage() {
                       <td className="py-2.5 text-right font-mono">{w.orders}</td>
                       <td className="py-2.5 text-right font-mono">{money(Number(w.revenue_cents))}</td>
                       <td className="py-2.5 text-right font-mono text-muted-foreground">{Number(w.commission_pct)}%</td>
-                      <td className="py-2.5 text-right font-mono font-semibold text-primary">{money(Number(w.commission_cents))}</td>
+                      <td className="py-2.5 text-right font-mono font-semibold text-primary-ink">{money(Number(w.commission_cents))}</td>
                     </tr>
                   ))}
                   {data.waiters.length === 0 && <tr><td colSpan={5} className="py-6 text-center text-muted-foreground">Cadastre garçons em Equipe e mesas.</td></tr>}
@@ -168,7 +168,7 @@ function StackedBars({ days }: { days: ChannelDay[] }) {
           return (
             <button key={day} className="group relative flex h-full min-w-0 flex-1 flex-col justify-end" onMouseEnter={() => setHover(day)} onFocus={() => setHover(day)}
               aria-label={`${fmtDay(day)}: ${money(total)}`}>
-              <div className={`flex w-full flex-col-reverse gap-[2px] ${hover && hover !== day ? "opacity-40" : ""}`} style={{ height: `${(total / max) * 100}%` }}>
+              <div className={`mx-auto flex w-3/5 max-w-12 flex-col-reverse gap-[2px] ${hover && hover !== day ? "opacity-40" : ""}`} style={{ height: `${(total / max) * 100}%` }}>
                 {CHANNELS.filter((c) => row[c]).map((c, i, arr) => (
                   <div key={c} style={{ height: `${((row[c] ?? 0) / total) * 100}%`, background: CHANNEL_COLOR[c] }}
                     className={`w-full ${i === arr.length - 1 ? "rounded-t-[4px]" : ""}`} />

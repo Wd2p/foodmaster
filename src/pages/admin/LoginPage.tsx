@@ -31,7 +31,7 @@ export default function LoginPage() {
         <Logo />
         <div>
           <p className="kicker">Painel do restaurante</p>
-          <h1 className="font-display text-2xl font-black uppercase">Entrar</h1>
+          <h1 className="font-display text-2xl font-semibold">Entrar</h1>
         </div>
         <label className="block"><span className="field-label">E-mail</span>
           <input className="input mt-1" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

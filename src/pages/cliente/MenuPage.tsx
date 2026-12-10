@@ -75,35 +75,35 @@ export default function MenuPage() {
   return (
     <div className="mx-auto min-h-dvh max-w-lg pb-36">
       {/* topo */}
-      <header className="relative overflow-hidden px-5 pb-5 pt-6">
+      <header className="relative overflow-hidden px-5 pb-4 pt-7">
         {menu.restaurant.cover_url && <img src={menu.restaurant.cover_url} alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />}
         <div className="relative flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             {menu.restaurant.logo_url ? (
               <img src={menu.restaurant.logo_url} alt="" className="h-12 w-12 rounded-xl object-cover" />
             ) : (
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent"><LogoF className="h-6 w-7" /></div>
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent"><LogoF className="h-6 w-7" /></div>
             )}
             <div>
               <p className="kicker">{menu.table.label}</p>
-              <h1 className="font-display text-xl font-black uppercase leading-tight tracking-[0.02em]">{menu.restaurant.name}</h1>
+              <h1 className="font-display text-2xl font-semibold leading-tight">{menu.restaurant.name}</h1>
             </div>
           </div>
-          <button onClick={() => setTabOpen(true)} className="btn btn-outline shrink-0 px-3 py-2 text-xs">
+          <button onClick={() => setTabOpen(true)} className="btn btn-ghost shrink-0 rounded-full px-3.5 py-2 text-xs">
             <Receipt size={16} /> Minha conta
           </button>
         </div>
       </header>
 
       {/* abas de categoria */}
-      <nav ref={tabsRef} className="glass no-scrollbar sticky top-0 z-30 flex gap-2 overflow-x-auto border-y border-border px-4 py-3" aria-label="Categorias">
+      <nav ref={tabsRef} className="glass no-scrollbar sticky top-0 z-30 flex gap-1.5 overflow-x-auto border-b border-border px-4 py-2.5" aria-label="Categorias">
         {menu.categories.map((c) => (
           <button
             key={c.id}
             data-tab={c.id}
             onClick={() => sectionRefs.current[c.id]?.scrollIntoView({ behavior: "smooth", block: "start" })}
             className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
-              activeCat === c.id ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+              activeCat === c.id ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground"
             }`}
             aria-current={activeCat === c.id}
           >
@@ -118,14 +118,14 @@ export default function MenuPage() {
           <h2 className="px-5 font-display text-lg font-semibold">Mais pedidos</h2>
           <div className="no-scrollbar mt-3 flex gap-3 overflow-x-auto px-5 pb-1">
             {featured.map((p) => (
-              <button key={p.id} onClick={() => openProduct(p)} className="panel w-44 shrink-0 overflow-hidden text-left">
+              <button key={p.id} onClick={() => openProduct(p)} className="w-40 shrink-0 text-left">
                 <div className="relative">
-                  <ProductThumb url={p.image_url} name={p.name} className="h-28 w-full" />
-                  {p.video_url && <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5"><Play size={12} fill="currentColor" /></span>}
+                  <ProductThumb url={p.image_url} name={p.name} className="h-32 w-full rounded-2xl" />
+                  {p.video_url && <span className="absolute right-2 top-2 rounded-full bg-black/60 p-1.5 text-white"><Play size={12} fill="currentColor" /></span>}
                 </div>
-                <div className="p-3">
+                <div className="px-1 pt-2">
                   <p className="line-clamp-1 text-sm font-semibold">{p.name}</p>
-                  <p className="mt-1 font-mono text-sm text-primary">{money(p.price_cents)}</p>
+                  <p className="mt-1 font-mono text-sm text-primary-ink">{money(p.price_cents)}</p>
                 </div>
               </button>
             ))}
@@ -140,24 +140,24 @@ export default function MenuPage() {
         return (
           <section key={c.id} ref={(el) => { sectionRefs.current[c.id] = el; }} data-cat={c.id} className="scroll-mt-16 px-5 pt-7">
             <h2 className="font-display text-xl font-semibold">{c.name}</h2>
-            <ul className="mt-3 space-y-3">
+            <ul className="mt-2 divide-y divide-border">
               {items.map((p) => (
                 <li key={p.id}>
-                  <button onClick={() => openProduct(p)} disabled={!p.available} className="panel flex w-full gap-3 p-3 text-left disabled:opacity-50">
+                  <button onClick={() => openProduct(p)} disabled={!p.available} className="flex w-full gap-4 py-4 text-left disabled:opacity-50">
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{p.name}</p>
                       {p.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.description}</p>}
                       <div className="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
-                        <span className="font-mono text-sm font-semibold text-primary">{money(p.price_cents)}</span>
+                        <span className="font-mono text-sm font-semibold text-primary-ink">{money(p.price_cents)}</span>
                         {p.prep_time_min != null && <span className="flex items-center gap-1"><Clock size={12} />{p.prep_time_min} min</span>}
                         {p.serves > 1 && <span className="flex items-center gap-1"><Users size={12} />serve {p.serves}</span>}
                         {!p.available && <span className="text-destructive">Esgotado</span>}
                       </div>
                     </div>
                     <div className="relative shrink-0">
-                      <ProductThumb url={p.image_url} name={p.name} className="h-24 w-24 rounded-xl" />
+                      <ProductThumb url={p.image_url} name={p.name} className="h-24 w-24 rounded-2xl" />
                       {p.video_url && (
-                        <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold">
+                        <span className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded-full bg-black/70 px-2 py-0.5 text-[10px] font-semibold text-white">
                           <Play size={10} fill="currentColor" /> vídeo
                         </span>
                       )}
@@ -173,13 +173,13 @@ export default function MenuPage() {
       {/* barra inferior */}
       <div className="fixed inset-x-0 bottom-0 z-40 mx-auto flex max-w-lg gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
         {menu.restaurant.ai_enabled && (
-          <button onClick={() => setAiOpen(true)} className="btn glass shadow-brand h-14 border border-primary/40 px-4" aria-label="Assistente">
-            <Sparkles size={20} className="text-primary" />
+          <button onClick={() => setAiOpen(true)} className="btn h-14 rounded-2xl border border-border bg-surface px-4 shadow-lg shadow-black/5" aria-label="Assistente">
+            <Sparkles size={20} className="text-primary-ink" />
             {cart.count === 0 && <span>Me ajuda a escolher</span>}
           </button>
         )}
         {cart.count > 0 && (
-          <button onClick={() => { setCartOpen(true); track("InitiateCheckout", { value: cartTotal / 100, num_items: cart.count }); }} className="btn btn-primary shadow-brand h-14 flex-1 justify-between px-5">
+          <button onClick={() => { setCartOpen(true); track("InitiateCheckout", { value: cartTotal / 100, num_items: cart.count }); }} className="btn btn-primary shadow-brand h-14 flex-1 justify-between rounded-2xl px-5">
             <span className="flex items-center gap-2"><ShoppingBag size={20} /> Ver pedido · {cart.count}</span>
             <span className="font-mono">{money(cartTotal)}</span>
           </button>
@@ -307,7 +307,7 @@ function CartSheet({ open, onClose, qr, cart, byId, total, onPlaced }: {
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{p.name}</p>
                 {l.notes && <p className="text-xs text-muted-foreground">Obs.: {l.notes}</p>}
-                <p className="font-mono text-sm text-primary">{money(p.price_cents * l.quantity)}</p>
+                <p className="font-mono text-sm text-primary-ink">{money(p.price_cents * l.quantity)}</p>
               </div>
               <div className="flex items-center rounded-xl bg-muted">
                 <button className="p-2.5" onClick={() => cart.setQty(i, l.quantity - 1)} aria-label="Diminuir"><Minus size={16} /></button>
@@ -368,7 +368,7 @@ function TabSheet({ open, onClose, qr }: { open: boolean; onClose: () => void; q
                 <button className="p-2.5" onClick={() => setPeople((n) => Math.min(30, n + 1))} aria-label="Mais pessoas"><Plus size={16} /></button>
               </div>
               <span className="text-sm text-muted-foreground">pessoas</span>
-              <span className="ml-auto font-mono text-lg font-semibold text-primary">{money(split!.people[0].total_cents)}</span>
+              <span className="ml-auto font-mono text-lg font-semibold text-primary-ink">{money(split!.people[0].total_cents)}</span>
             </div>
             <p className="mt-2 text-xs text-muted-foreground">Quer dividir pelo que cada um comeu? Peça ao assistente.</p>
           </div>
@@ -390,7 +390,7 @@ export function FullMessage({ title, text }: { title: string; text: string }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 p-8 text-center">
       <LogoF className="h-10 w-12" />
-      <h1 className="font-display text-2xl font-black uppercase">{title}</h1>
+      <h1 className="font-display text-2xl font-semibold">{title}</h1>
       <p className="max-w-xs text-muted-foreground">{text}</p>
     </div>
   );

@@ -55,7 +55,7 @@ export function AssistantSheet({ open, onClose, qr, menu, cart, onAdd, onOpenPro
     <Sheet
       open={open}
       onClose={onClose}
-      title={<span className="flex items-center gap-2"><Sparkles size={18} className="text-primary" /> Assistente</span>}
+      title={<span className="flex items-center gap-2"><Sparkles size={18} className="text-primary-ink" /> Assistente</span>}
       footer={
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
           <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Pergunte sobre os pratos…" aria-label="Mensagem" />
@@ -77,7 +77,7 @@ export function AssistantSheet({ open, onClose, qr, menu, cart, onAdd, onOpenPro
                       <ProductThumb url={p!.image_url} name={p!.name} className="h-12 w-12 rounded-lg" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-semibold">{p!.name}</span>
-                        <span className="font-mono text-xs text-primary">{money(p!.price_cents)}{p!.prep_time_min ? ` · ${p!.prep_time_min} min` : ""}</span>
+                        <span className="font-mono text-xs text-primary-ink">{money(p!.price_cents)}{p!.prep_time_min ? ` · ${p!.prep_time_min} min` : ""}</span>
                       </span>
                     </button>
                     <button className="btn btn-ghost px-3 py-2 text-xs" onClick={() => onAdd(p!)} disabled={!p!.available}><Plus size={14} /> Pedir</button>

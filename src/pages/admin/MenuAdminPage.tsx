@@ -52,11 +52,11 @@ export default function MenuAdminPage() {
           <p className="text-xs text-muted-foreground">Viram as abas do cardápio, nesta ordem.</p>
           <ul className="mt-3 space-y-1">
             <li>
-              <button onClick={() => setCatFilter("todas")} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${catFilter === "todas" ? "bg-accent text-primary" : "hover:bg-muted"}`}>Todas</button>
+              <button onClick={() => setCatFilter("todas")} className={`w-full rounded-lg px-3 py-2 text-left text-sm ${catFilter === "todas" ? "bg-accent text-primary-ink" : "hover:bg-muted"}`}>Todas</button>
             </li>
             {cats.map((c, i) => (
               <li key={c.id} className={`group flex items-center gap-1 rounded-lg ${catFilter === c.id ? "bg-accent" : "hover:bg-muted"}`}>
-                <button onClick={() => setCatFilter(c.id)} className={`min-w-0 flex-1 truncate px-3 py-2 text-left text-sm ${catFilter === c.id ? "text-primary" : ""} ${c.active === false ? "line-through opacity-50" : ""}`}>{c.name}</button>
+                <button onClick={() => setCatFilter(c.id)} className={`min-w-0 flex-1 truncate px-3 py-2 text-left text-sm ${catFilter === c.id ? "text-primary-ink" : ""} ${c.active === false ? "line-through opacity-50" : ""}`}>{c.name}</button>
                 <button className="p-1 text-xs text-muted-foreground disabled:opacity-20" disabled={i === 0} aria-label="Subir" onClick={() => run(async () => {
                   const prev = cats[i - 1];
                   await api.saveCategory(r.id, { id: c.id, name: c.name, position: prev.position ?? i - 1 });
@@ -79,12 +79,12 @@ export default function MenuAdminPage() {
               <article key={p.id} className={`panel flex gap-3 p-3 ${p.available ? "" : "opacity-60"}`}>
                 <div className="relative">
                   <ProductThumb url={p.image_url} name={p.name} className="h-20 w-20 rounded-lg" />
-                  {p.video_url && <Film size={14} className="absolute bottom-1 right-1 rounded bg-black/70 p-0.5" />}
+                  {p.video_url && <Film size={14} className="absolute bottom-1 right-1 rounded bg-black/70 p-0.5 text-white" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{p.name}</p>
                   <p className="text-xs text-muted-foreground">{cats.find((c) => c.id === p.category_id)?.name} · {p.prep_time_min ?? "?"} min</p>
-                  <p className="mt-1 font-mono text-sm text-primary">{money(p.price_cents)}</p>
+                  <p className="mt-1 font-mono text-sm text-primary-ink">{money(p.price_cents)}</p>
                   <div className="mt-2 flex gap-2">
                     <button className="btn btn-ghost px-2.5 py-1 text-xs" onClick={() => setEditing(p)}><Pencil size={12} /> Editar</button>
                     <button className="btn btn-outline px-2.5 py-1 text-xs" onClick={() => run(() => api.saveProduct(r.id, { ...p, available: !p.available }))}>
