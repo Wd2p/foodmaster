@@ -28,6 +28,7 @@ Identidade: fontes Fraunces / Hanken Grotesk / IBM Plex Mono e símbolo "F" do F
 1. Aplicar `supabase/migrations/*.sql` em ordem (`supabase db push`).
 2. Secrets das Edge Functions: `ANTHROPIC_API_KEY` (obrigatório), `CLAUDE_MODEL` e `META_GRAPH_VERSION` (opcionais).
 3. `supabase functions deploy assistente --no-verify-jwt` e `supabase functions deploy meta-conversao --no-verify-jwt` (são chamadas pelo cliente sem login; validam a mesa/pedido por token).
+4. `supabase functions deploy equipe-convite` (com verificação de JWT: só gerente/dono logado convida).
 4. Criar o restaurante e vincular o dono (SQL ou pela agência como `platform_admins`).
 5. `.env` do front: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
 
