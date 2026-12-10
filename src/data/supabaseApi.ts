@@ -82,6 +82,9 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       await rpc("set_meta_capi_token", { p_restaurant: rid, p_token: token, p_test_code: testCode ?? null });
     },
 
+    async submitLead(lead) {
+      await rpc("submit_lead", { p: lead });
+    },
     getDeliveryTracking: (token) => rpc<DeliveryTracking>("get_delivery_tracking", { p_public_token: token }).catch(() => null),
     courierSession: (token) => rpc("courier_session", { p_token: token }),
     async courierSetShift(token, on) {
@@ -200,6 +203,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     async saveStaff(rid, s) {
       must(await sb.from("staff").upsert({ ...s, restaurant_id: rid }));
     },
+    staffPlaceOrder: (tableId, items, notes) => rpc("staff_place_order", { p_table_id: tableId, p_items: items, p_notes: notes }),
     listTables: async (rid) => must(await sb.from("dining_tables").select("*").eq("restaurant_id", rid).order("label")),
     async saveTable(rid, t) {
       must(await sb.from("dining_tables").upsert({ ...t, restaurant_id: rid }));

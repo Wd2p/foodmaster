@@ -6,6 +6,11 @@ import type {
   Courier, CourierPosition, CourierSession, DeliveriesOverview, DeliveryInput, DeliveryStatus, DeliveryTracking,
 } from "./types";
 
+export interface LeadInput {
+  name: string; whatsapp: string; email?: string; restaurant: string; city?: string; segment?: string; monthly_orders?: string;
+  consent: boolean; utm?: Record<string, string>;
+}
+
 /** Contrato único de dados. Há duas implementações: Supabase (produção) e Demo (navegador). */
 export interface Api {
   mode: "supabase" | "demo";
@@ -18,6 +23,7 @@ export interface Api {
   getTableTab(qrToken: string): Promise<TableTab>;
   askAssistant(qrToken: string, messages: ChatMessage[], cart: CartLine[]): Promise<AssistantReply>;
   sendConversion(publicToken: string): Promise<void>;
+  submitLead(lead: LeadInput): Promise<void>;
   getDeliveryTracking(publicToken: string): Promise<DeliveryTracking | null>;
 
   // ----- app do entregador (sem login, por link) -----
@@ -56,6 +62,8 @@ export interface Api {
   saveCourier(restaurantId: string, c: Partial<Courier> & { name: string }): Promise<void>;
   createCourierLink(courierId: string): Promise<string>;
 
+  /** Garçom lança pedido na mesa (mesma comanda/cozinha do cliente; atribuído ao garçom logado). */
+  staffPlaceOrder(tableId: string, items: CartLine[], notes: string | null): Promise<PlacedOrder>;
   listOrders(restaurantId: string, sinceIso: string): Promise<StaffOrder[]>;
   subscribeOrders(restaurantId: string, onChange: () => void): () => void;
   setOrderStatus(orderId: string, status: OrderStatus, reason?: string): Promise<void>;
@@ -96,6 +104,8 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("RESTAURANTE_INATIVO")) return "Cardápio indisponível no momento.";
   if (msg.includes("SEM_PERMISSAO")) return "Você não tem permissão para esta ação.";
   if (msg.includes("TRANSICAO_INVALIDA")) return "Esse status não pode ser aplicado agora.";
+  if (msg.includes("WHATSAPP_INVALIDO")) return "Confira o WhatsApp com DDD.";
+  if (msg.includes("SEM_CONSENTIMENTO")) return "Marque a autorização de contato para continuar.";
   if (msg.includes("SO_DONO")) return "Só o dono pode dar ou tirar acesso de dono.";
   if (msg.includes("ULTIMO_DONO")) return "O restaurante precisa de pelo menos um dono.";
   if (msg.includes("NAO_ALTERA_PROPRIO_ACESSO")) return "Você não pode alterar o seu próprio acesso.";

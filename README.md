@@ -11,6 +11,8 @@ Produto da agência (EAR Company / Food Scalle) para restaurantes clientes. SaaS
 | Painel (canal/dia, comissão, pratos) | `/admin/painel` | pronto |
 | Mesas (abertas/livres, consumo, observações, fechar conta) | `/admin/mesas` | pronto |
 | Tela da cozinha (esteira: em aberto → em produção → prontos) | `/cozinha` (acesso "Cozinha" cai direto nela) | pronto |
+| App do garçom (mesas, status dos pedidos, cardápio, lançar pedido na mesa, IA) | `/garcom` (acesso "Garçom" cai direto nele) | pronto (demo + testes de banco) |
+| Página de vendas com formulário de demonstração (leads com UTM, LGPD) | `/` | pronto (demo + testes de banco) |
 | Pedidos do salão | `/admin/pedidos` | pronto |
 | Entregas (mapa ao vivo, entregadores, rastreio) | `/admin/entregas`, app `/entregador/:link`, cliente `/entrega/:token` | pronto, falta testar com celular real |
 | Cardápio (produtos, fotos, vídeos) | `/admin/cardapio` | pronto |

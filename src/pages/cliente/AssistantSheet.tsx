@@ -18,12 +18,14 @@ const QUICK = [
   "Divide a conta por 4 pessoas",
 ];
 
-export function AssistantSheet({ open, onClose, qr, menu, cart, onAdd, onOpenProduct }: {
+export function AssistantSheet({ open, onClose, qr, menu, cart, onAdd, onOpenProduct, intro, quick = QUICK, subtitle }: {
   open: boolean; onClose: () => void; qr: string; menu: TableMenu; cart: CartLine[];
   onAdd: (p: Product) => void; onOpenProduct: (p: Product) => void;
+  /** Usado pelo app do garçom: saudação, atalhos e mesa em contexto próprios. */
+  intro?: string; quick?: string[]; subtitle?: string;
 }) {
   const [turns, setTurns] = useState<Turn[]>([
-    { role: "assistant", content: `Oi! Sou o assistente da ${menu.restaurant.name}. Me conta do que você gosta (ou não gosta) que eu sugiro pratos, explico o que vai em cada um, quanto tempo leva e divido a conta da mesa.` },
+    { role: "assistant", content: intro ?? `Oi! Sou o assistente da ${menu.restaurant.name}. Me conta do que você gosta (ou não gosta) que eu sugiro pratos, explico o que vai em cada um, quanto tempo leva e divido a conta da mesa.` },
   ]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,7 +57,7 @@ export function AssistantSheet({ open, onClose, qr, menu, cart, onAdd, onOpenPro
     <Sheet
       open={open}
       onClose={onClose}
-      title={<span className="flex items-center gap-2"><Sparkles size={18} className="text-primary-ink" /> Assistente</span>}
+      title={<span className="flex items-center gap-2"><Sparkles size={18} className="text-primary-ink" /> Assistente{subtitle && <span className="text-sm font-normal text-muted-foreground">· {subtitle}</span>}</span>}
       footer={
         <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); void ask(text); }}>
           <input className="input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Pergunte sobre os pratos…" aria-label="Mensagem" />
@@ -102,7 +104,7 @@ export function AssistantSheet({ open, onClose, qr, menu, cart, onAdd, onOpenPro
         {busy && <div className="w-16 rounded-2xl bg-muted px-4 py-3"><span className="block h-2 w-8 animate-pulse rounded bg-subtle" /></div>}
         {turns.length === 1 && (
           <div className="flex flex-wrap gap-2 pt-1">
-            {QUICK.map((q) => <button key={q} className="rounded-full border border-border-strong px-3 py-1.5 text-xs" onClick={() => void ask(q)}>{q}</button>)}
+            {quick.map((q) => <button key={q} className="rounded-full border border-border-strong px-3 py-1.5 text-xs" onClick={() => void ask(q)}>{q}</button>)}
           </div>
         )}
         <div ref={endRef} />

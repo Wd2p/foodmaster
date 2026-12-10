@@ -325,6 +325,16 @@ export function createDemoApi(): Api {
       save();
       return { order_id: o.id, public_token: o.public_token, short_code: o.short_code, subtotal_cents: o.subtotal_cents, status: o.status };
     },
+    async staffPlaceOrder(tableId, lines, notes) {
+      const t = db.tables.find((x) => x.id === tableId);
+      if (!t) throw new Error("MESA_INVALIDA");
+      const r = await this.placeOrder(t.qr_token, lines, null, notes, {});
+      // no demo, o garçom logado é a primeira garçom da equipe
+      const o = db.orders.find((x) => x.id === r.order_id);
+      const w = db.staff.find((x) => x.role === "waiter" && x.active);
+      if (o && w) { o.waiter_id = w.id; save(); }
+      return r;
+    },
     async getOrderStatus(token) {
       const o = db.orders.find((x) => x.public_token === token);
       if (!o) return null;
@@ -516,6 +526,11 @@ export function createDemoApi(): Api {
       if (!x) throw new Error("ENTREGA_INVALIDA");
       applyStatus(x, status);
       save();
+    },
+    async submitLead(lead) {
+      await wait(500);
+      if (!lead.consent) throw new Error("SEM_CONSENTIMENTO");
+      if (lead.whatsapp.replace(/\D/g, "").length < 10) throw new Error("WHATSAPP_INVALIDO");
     },
     async getDeliveryTracking(token): Promise<DeliveryTracking | null> {
       const d = dels().find((x) => x.public_token === token);

@@ -46,6 +46,7 @@ export default function AdminLayout() {
   if (!current) return <div className="p-10 text-center text-muted-foreground">Seu usuário ainda não está vinculado a nenhum restaurante. Fale com a agência.</div>;
 
   if (current.role === "kitchen") return <Navigate to="/cozinha" replace />; // cozinha usa só a tela dela
+  if (current.role === "waiter") return <Navigate to="/garcom" replace />; // garçom usa o app dele
   const items = NAV.filter((n) => n.roles.includes(current.role));
   return (
     <Ctx.Provider value={current}>

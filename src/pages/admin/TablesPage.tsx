@@ -49,6 +49,7 @@ export default function TablesPage() {
               className={`rounded-lg px-3 py-1.5 text-sm font-medium capitalize ${filter === f ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground"}`}>{f}</button>
           ))}
         </div>
+        <a className="btn btn-dark" href="/garcom" target="_blank" rel="noreferrer">Abrir app do garçom</a>
       </PageHeader>
 
       <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
