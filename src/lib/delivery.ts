@@ -50,4 +50,3 @@ export const mapsLink = (d: { dest_lat: number | null; dest_lng: number | null; 
     : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(d.address)}`;
 
 export const trackingUrl = (token: string) => `${location.origin}/entrega/${token}`;
-export const courierAppUrl = (token: string) => `${location.origin}/entregador/${token}`;

@@ -259,7 +259,8 @@ export interface Courier {
   heading: number | null;
   speed: number | null;
   last_seen_at: string | null;
-  has_link: boolean;
+  has_login: boolean;
+  login_email?: string | null;
   trail: LatLng[];
 }
 
@@ -283,6 +284,9 @@ export interface Delivery {
   assigned_at: string | null;
   picked_up_at: string | null;
   delivered_at: string | null;
+  accepted_at?: string | null;
+  confirm_code?: string;
+  last_refusal?: { courier_name: string; reason: string | null; at: string } | null;
 }
 
 export interface RestaurantPlace {
@@ -302,12 +306,13 @@ export type DeliveryInput = Pick<Delivery, "customer_name" | "address" | "channe
   Partial<Pick<Delivery, "id" | "order_ref" | "customer_phone" | "address_notes" | "dest_lat" | "dest_lng" | "total_cents" | "payment_note">>;
 
 export type CourierDelivery = Pick<Delivery, "id" | "short_code" | "status" | "customer_name" | "customer_phone" | "address" | "address_notes" |
-  "dest_lat" | "dest_lng" | "total_cents" | "payment_note" | "channel" | "order_ref">;
+  "dest_lat" | "dest_lng" | "total_cents" | "payment_note" | "channel" | "order_ref" | "assigned_at"> & { accepted_at: string | null };
 
 export interface CourierSession {
   courier: { id: string; name: string; on_shift: boolean; vehicle: Vehicle };
   restaurant: RestaurantPlace;
   deliveries: CourierDelivery[];
+  today: { delivered: number; total_cents: number };
 }
 
 export interface CourierPosition {
@@ -331,6 +336,7 @@ export interface DeliveryTracking {
   courier_lat: number | null;
   courier_lng: number | null;
   courier_seen_at: string | null;
+  confirm_code: string | null;
   created_at: string;
   picked_up_at: string | null;
   delivered_at: string | null;

@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Api } from "./api";
-import type { DeliveryTracking, MyRestaurant, StaffOrder } from "./types";
+import type { CourierSession, DeliveryTracking, MyRestaurant, StaffOrder } from "./types";
 
 function must<T>(res: { data: T | null; error: { message: string } | null }): T {
   if (res.error) throw new Error(res.error.message);
@@ -86,14 +86,25 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       await rpc("submit_lead", { p: lead });
     },
     getDeliveryTracking: (token) => rpc<DeliveryTracking>("get_delivery_tracking", { p_public_token: token }).catch(() => null),
-    courierSession: (token) => rpc("courier_session", { p_token: token }),
-    async courierSetShift(token, on) {
-      await rpc("courier_set_shift", { p_token: token, p_on: on });
+    async courierMe() {
+      try { return await rpc<CourierSession>("courier_me", {}); }
+      catch (e) { if (String((e as Error).message).includes("NAO_E_ENTREGADOR")) return null; throw e; }
     },
-    courierPing: (token, p) =>
-      rpc("courier_ping", { p_token: token, p_lat: p.lat, p_lng: p.lng, p_accuracy: p.accuracy ?? null, p_heading: p.heading ?? null, p_speed: p.speed ?? null }),
-    async courierUpdateDelivery(token, id, status) {
-      await rpc("courier_update_delivery", { p_token: token, p_delivery: id, p_status: status });
+    async courierSetShift(on) {
+      await rpc("courier_me_set_shift", { p_on: on });
+    },
+    courierPing: (p) =>
+      rpc("courier_me_ping", { p_lat: p.lat, p_lng: p.lng, p_accuracy: p.accuracy ?? null, p_heading: p.heading ?? null, p_speed: p.speed ?? null }),
+    async courierRespond(id, accept, reason) {
+      await rpc("courier_me_respond", { p_delivery: id, p_accept: accept, p_reason: reason ?? null });
+    },
+    async courierPickup(id) {
+      await rpc("courier_me_pickup", { p_delivery: id });
+    },
+    async courierDeliver(id, code) {
+      await rpc("courier_me_deliver", { p_delivery: id, p_code: code.trim() });
+      const s = await rpc<CourierSession>("courier_me", {});
+      return !s.deliveries.some((d) => d.id === id);
     },
     deliveriesOverview: (rid) => rpc("deliveries_overview", { p_restaurant: rid }),
     subscribeDeliveries(rid, onChange) {
@@ -120,7 +131,19 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       if (c.id) must(await sb.from("couriers").update(row).eq("id", c.id));
       else must(await sb.from("couriers").insert(row));
     },
-    createCourierLink: (id) => rpc("create_courier_link", { p_courier: id }),
+    async inviteCourier(rid, courierId, email) {
+      const { data, error } = await sb.functions.invoke("equipe-convite", {
+        body: { restaurant_id: rid, email, courier_id: courierId, redirect_to: `${location.origin}/admin/nova-senha` },
+      });
+      if (error) {
+        const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+        throw new Error(body?.error ?? error.message);
+      }
+      return { invited: !!data?.invited };
+    },
+    async unlinkCourierLogin(id) {
+      await rpc("unlink_courier_login", { p_courier: id });
+    },
 
     connectorStatus: (rid) => rpc("connector_status", { p_restaurant: rid }),
     async disconnectMeta(rid) {

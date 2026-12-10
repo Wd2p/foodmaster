@@ -7,7 +7,7 @@ import { friendlyError } from "@/data/api";
 import type { Channel, Courier, DeliveriesOverview, Delivery, DeliveryInput, LatLng, Vehicle } from "@/data/types";
 import { api } from "@/lib/api";
 import {
-  COURIER_STATE_LABEL, DELIVERY_STATUS_LABEL, VEHICLE_LABEL, courierAppUrl, courierColor, courierState, etaMinutes, fmtDistance,
+  COURIER_STATE_LABEL, DELIVERY_STATUS_LABEL, VEHICLE_LABEL, courierColor, courierState, etaMinutes, fmtDistance,
   initials, meters, trackingUrl, type CourierState,
 } from "@/lib/delivery";
 import { CHANNEL_LABEL, centsToInput, money, timeAgo, toCents } from "@/lib/format";
@@ -228,10 +228,20 @@ function DeliveryCard({ d, all, onEdit, act }: { d: Delivery; all: Courier[]; on
         </div>
         <div className="text-right">
           <p className="font-mono font-semibold">{money(d.total_cents)}</p>
-          <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${d.status === "aguardando" ? "bg-accent text-primary-ink" : "bg-muted"}`}>{DELIVERY_STATUS_LABEL[d.status]}</span>
+          <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ${d.status === "aguardando" ? "bg-accent text-primary-ink" : "bg-muted"}`}>
+            {d.status === "atribuida" ? (d.accepted_at ? "Aceita" : "Aguardando aceite") : DELIVERY_STATUS_LABEL[d.status]}
+          </span>
         </div>
       </div>
       {d.payment_note && <p className="rounded-lg bg-muted px-3 py-2 text-xs">{d.payment_note}</p>}
+      {d.status === "aguardando" && d.last_refusal && (
+        <p className="rounded-lg border border-primary/40 bg-accent px-3 py-2 text-xs text-primary-ink">
+          Recusada por {d.last_refusal.courier_name.split(" ")[0]} {timeAgo(d.last_refusal.at)}{d.last_refusal.reason ? `: ${d.last_refusal.reason}` : ""}. Escolha outro entregador.
+        </p>
+      )}
+      {(d.status === "atribuida" || d.status === "a_caminho") && d.confirm_code && (
+        <p className="text-xs text-muted-foreground">Código de confirmação do cliente: <b className="font-mono tracking-widest text-foreground">{d.confirm_code}</b></p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         {canAssign ? (
           <select className="input h-9 w-auto flex-1 py-0 text-sm" aria-label="Entregador" value={d.courier_id ?? ""}
@@ -321,17 +331,28 @@ export function CouriersManager({ rid, couriers, onChanged }: { rid: string; cou
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [vehicle, setVehicle] = useState<Vehicle>("moto");
-  const [link, setLink] = useState<{ id: string; url: string } | null>(null);
+  const [access, setAccess] = useState<{ id: string; email: string } | null>(null);
+  const [sent, setSent] = useState<{ id: string; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
   async function add() {
     try { await api.saveCourier(rid, { name: name.trim(), phone: phone.trim() || null, vehicle }); setName(""); setPhone(""); await onChanged(); }
     catch (e) { setErr(friendlyError(e)); }
   }
-  async function genLink(c: Courier) {
-    if (c.has_link && !confirm(`Gerar um link novo para ${c.name}? O link antigo para de funcionar.`)) return;
-    try { const t = await api.createCourierLink(c.id); setLink({ id: c.id, url: courierAppUrl(t) }); await onChanged(); }
-    catch (e) { setErr(friendlyError(e)); }
+  async function invite() {
+    if (!access) return;
+    setBusy(true); setErr(null);
+    try {
+      const r = await api.inviteCourier(rid, access.id, access.email);
+      setSent({ id: access.id, text: r.invited ? `Convite enviado para ${access.email}. O entregador cria a senha pelo e-mail e entra em ${location.host}/entregador.` : `Acesso liberado para ${access.email} (já tinha conta).` });
+      setAccess(null); await onChanged();
+    } catch (e) { setErr(friendlyError(e)); }
+    setBusy(false);
+  }
+  async function unlink(c: Courier) {
+    if (!confirm(`Remover o acesso de ${c.name} ao app do entregador?`)) return;
+    try { await api.unlinkCourierLogin(c.id); await onChanged(); } catch (e) { setErr(friendlyError(e)); }
   }
 
   return (
@@ -343,19 +364,21 @@ export function CouriersManager({ rid, couriers, onChanged }: { rid: string; cou
                 <span className="grid size-9 place-items-center rounded-full text-xs font-semibold text-white" style={{ background: courierColor(couriers, c.id) }}>{initials(c.name)}</span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{c.name}</p>
-                  <p className="text-xs text-muted-foreground">{VEHICLE_LABEL[c.vehicle]}{c.phone ? ` · ${c.phone}` : ""} · {c.has_link ? "app conectado" : "sem link do app"}</p>
+                  <p className="truncate text-xs text-muted-foreground">{VEHICLE_LABEL[c.vehicle]}{c.phone ? ` · ${c.phone}` : ""} · {c.has_login ? `login: ${c.login_email ?? "ativo"}` : "sem acesso ao app"}</p>
                 </div>
-                <button className="btn btn-ghost h-9 px-3 text-sm" onClick={() => void genLink(c)}><Smartphone size={14} /> {c.has_link ? "Novo link" : "Gerar link"}</button>
+                {c.has_login
+                  ? <button className="btn btn-ghost h-9 px-3 text-sm" onClick={() => void unlink(c)}>Remover acesso</button>
+                  : <button className="btn btn-outline h-9 px-3 text-sm" onClick={() => { setAccess({ id: c.id, email: "" }); setSent(null); }}><Smartphone size={14} /> Dar acesso</button>}
               </div>
-              {link?.id === c.id && (
-                <div className="mt-2 rounded-xl bg-muted p-3 text-xs">
-                  <p className="mb-1 font-medium">Envie este link para o celular do {c.name.split(" ")[0]} (aparece só agora):</p>
-                  <div className="flex items-center gap-2">
-                    <code className="min-w-0 flex-1 truncate">{link.url}</code>
-                    <button className="btn btn-dark h-8 px-3 text-xs" onClick={() => void navigator.clipboard?.writeText(link.url)}><Copy size={12} /> Copiar</button>
-                  </div>
-                </div>
+              {access?.id === c.id && (
+                <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void invite(); }}>
+                  <input className="input h-10 flex-1 text-sm" type="email" required autoFocus placeholder={`E-mail do ${c.name.split(" ")[0]}`}
+                    value={access.email} onChange={(e) => setAccess({ ...access, email: e.target.value })} />
+                  <button className="btn btn-dark h-10 px-3 text-sm" disabled={busy}>Enviar convite</button>
+                  <button type="button" className="btn btn-ghost h-10 px-2 text-sm" onClick={() => setAccess(null)}>Cancelar</button>
+                </form>
               )}
+              {sent?.id === c.id && <p className="mt-2 rounded-xl bg-muted p-3 text-xs">{sent.text}</p>}
             </li>
           ))}
         </ul>
@@ -372,7 +395,8 @@ export function CouriersManager({ rid, couriers, onChanged }: { rid: string; cou
           {err && <p className="text-sm text-destructive">{err}</p>}
         </div>
         <p className="text-xs text-muted-foreground">
-          O entregador abre o link no celular e toca em "Iniciar turno". A localização só é enviada com o turno ativo e o app aberto,
+          O entregador entra com o e-mail e a senha dele em {location.host}/entregador, aceita ou recusa cada entrega e conclui com o
+          código de 4 números que o cliente vê no link de acompanhamento. A localização só é enviada com o turno ativo e o app aberto,
           e o histórico de trajeto é apagado em 30 dias.
         </p>
       </div>

@@ -57,6 +57,16 @@ export default function TrackingPage() {
           <span className="text-sm text-muted-foreground">· {fmtDistance(meters(geo.courier!, geo.dest!))}</span></p>
       )}
 
+      {t.confirm_code && !cancelled && (
+        <div className="mt-5 flex items-center justify-between gap-4 rounded-2xl bg-foreground px-5 py-4 text-background">
+          <div>
+            <p className="text-sm font-semibold">Código de entrega</p>
+            <p className="text-xs text-background/70">Informe ao entregador quando ele chegar.</p>
+          </div>
+          <span className="font-mono text-3xl font-semibold tracking-[0.25em] text-primary">{t.confirm_code}</span>
+        </div>
+      )}
+
       {geo.markers.length > 0 && !cancelled && (
         <LiveMap markers={geo.markers} className="mt-5 h-72 border border-border" center={geo.courier ?? geo.dest ?? geo.home}
           fitKey={`${t.status}|${!!geo.courier}`} />

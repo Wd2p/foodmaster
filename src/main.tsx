@@ -37,7 +37,8 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/pedido/:token" element={<OrderStatusPage />} />
           <Route path="/cozinha" element={<KitchenPage />} />
           <Route path="/garcom" element={<WaiterPage />} />
-          <Route path="/entregador/:token" element={<CourierApp />} />
+          <Route path="/entregador" element={<CourierApp />} />
+          <Route path="/entregador/:token" element={<Navigate to="/entregador" replace />} />
           <Route path="/entrega/:token" element={<TrackingPage />} />
           <Route path="/admin/login" element={<LoginPage />} />
           <Route path="/admin/nova-senha" element={<NewPasswordPage />} />

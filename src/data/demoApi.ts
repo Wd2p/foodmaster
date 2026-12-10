@@ -10,7 +10,8 @@ import type {
 } from "./types";
 
 const RID = "demo-restaurant";
-const KEY = "foodmaster-demo-v3";
+const KEY = "foodmaster-demo-v4";
+const USER_KEY = "fm_demo_user"; // e-mail usado no login do demo (para entrar como entregador)
 
 interface DemoOrder extends StaffOrder {
   public_token: string;
@@ -28,7 +29,7 @@ interface Store {
   printers: Printer[];
   tabs?: Record<string, { id: string; opened_at: string; notes: string | null; people_count: number | null }>;
   closedTabs?: { table_id: string; closed_at: string; total_cents: number }[];
-  couriers?: (Omit<Courier, "trail" | "has_link"> & { token: string | null; real_until?: number })[];
+  couriers?: (Omit<Courier, "trail" | "has_login"> & { real_until?: number })[];
   deliveries?: Delivery[];
   members?: Member[];
   capi?: boolean;
@@ -179,7 +180,8 @@ function seed(): Store {
   // entregadores e entregas de hoje
   const mkC = (name: string, phone: string, vehicle: Courier["vehicle"], on: boolean) => ({
     id: uid(), name, phone, vehicle, active: true, on_shift: on, lat: on ? HOME[0] : null, lng: on ? HOME[1] : null,
-    accuracy: on ? 8 : null, heading: null, speed: null, last_seen_at: on ? new Date(now).toISOString() : null, token: null as string | null,
+    accuracy: on ? 8 : null, heading: null, speed: null, last_seen_at: on ? new Date(now).toISOString() : null,
+    login_email: (name === "Lucas Prado" ? null : `${name.split(" ")[0].toLowerCase()}@entregas.demo`) as string | null,
   });
   const couriers = [mkC("Carlos Mendes", "11 98888-1001", "moto", true), mkC("Diego Rocha", "11 98888-1002", "bike", true),
     mkC("Rafael Alves", "11 98888-1003", "moto", true), mkC("Lucas Prado", "11 98888-1004", "moto", false)];
@@ -191,7 +193,9 @@ function seed(): Store {
     dest_lat: dest[0], dest_lng: dest[1], total_cents: total, payment_note: null, courier_id: courier === null ? null : couriers[courier].id, status,
     created_at: new Date(now - createdMin * 60000).toISOString(), assigned_at: courier === null ? null : new Date(now - (createdMin - 2) * 60000).toISOString(),
     picked_up_at: pickedMin === null ? null : new Date(now - pickedMin * 60000).toISOString(),
-    delivered_at: deliveredMin === null ? null : new Date(now - deliveredMin * 60000).toISOString(), ...extra,
+    delivered_at: deliveredMin === null ? null : new Date(now - deliveredMin * 60000).toISOString(),
+    accepted_at: pickedMin === null ? null : new Date(now - (createdMin - 3) * 60000).toISOString(),
+    confirm_code: String(1000 + Math.floor(Math.random() * 9000)), last_refusal: null, ...extra,
   });
   const deliveries: Delivery[] = [
     mkD("Fernanda Lopes", "Rua Oscar Freire, 820 - ap 52", [-23.5651, -46.6702], 12400, "outro", "entregue", 0, 95, 80, 66),
@@ -262,11 +266,10 @@ export function createDemoApi(): Api {
     const x = restaurant as typeof restaurant & { lat?: number | null; lng?: number | null; address?: string | null };
     return { name: restaurant.name, lat: x.lat ?? HOME[0], lng: x.lng ?? HOME[1], address: x.address ?? "Rua Augusta, 1500 - Consolação, São Paulo" };
   };
-  const courierBy = (token: string) => {
-    const c = db.couriers?.find((x) => x.token && x.token === token && x.active);
-    if (!c) throw new Error("LINK_INVALIDO");
-    return c;
-  };
+  const demoUser = () => sessionStorage.getItem(USER_KEY) ?? "demo@foodmaster.app";
+  const meCourier = () => db.couriers?.find((x) => x.login_email && x.login_email === demoUser() && x.active) ?? null;
+  const courierMust = () => { const c = meCourier(); if (!c) throw new Error("NAO_E_ENTREGADOR"); return c; };
+  const attempts = new Map<string, number>();
   const applyStatus = (x: Delivery, status: Delivery["status"]) => {
     const ok = (x.status === "atribuida" && status === "a_caminho") || (x.status === "a_caminho" && status === "entregue") ||
       (["aguardando", "atribuida", "a_caminho"].includes(x.status) && status === "cancelada");
@@ -277,8 +280,8 @@ export function createDemoApi(): Api {
   };
   // posição atual: GPS real (se o app do entregador estiver aberto) ou simulação pelo tempo desde a saída
   const liveCouriers = (): Courier[] => (db.couriers ?? []).filter((c) => c.active).map((c) => {
-    const { token, real_until, ...rest } = c;
-    const base: Courier = { ...rest, has_link: !!token, trail: [] };
+    const { real_until, ...rest } = c;
+    const base: Courier = { ...rest, has_login: !!c.login_email, trail: [] };
     if (!c.on_shift) return base;
     if ((real_until ?? 0) > Date.now()) return base;
     const going = dels().find((d) => d.courier_id === c.id && d.status === "a_caminho" && d.dest_lat != null && d.dest_lng != null);
@@ -382,12 +385,13 @@ export function createDemoApi(): Api {
     },
     async sendConversion() { /* sem pixel no demo */ },
 
-    async signIn() { await wait(); },
-    async signOut() { /* demo */ },
+    async signIn(email) { await wait(); sessionStorage.setItem(USER_KEY, email.trim().toLowerCase()); },
+    async signOut() { sessionStorage.removeItem(USER_KEY); },
     async requestPasswordReset() { await wait(); },
     async updatePassword() { await wait(); },
-    async currentUserEmail() { return "demo@foodmaster.app"; },
-    async myRestaurants() { return [{ id: RID, name: restaurant.name, slug: restaurant.slug, role: "owner" }]; },
+    async currentUserEmail() { return demoUser(); },
+    // entregador não é membro do restaurante (igual ao banco real)
+    async myRestaurants() { return meCourier() ? [] : [{ id: RID, name: restaurant.name, slug: restaurant.slug, role: "owner" }]; },
 
     async getSettings() {
       return { id: RID, name: restaurant.name, slug: restaurant.slug, logo_url: restaurant.logo_url, cover_url: restaurant.cover_url,
@@ -475,6 +479,7 @@ export function createDemoApi(): Api {
       x.courier_id = courierId;
       x.status = courierId ? "atribuida" : "aguardando";
       x.assigned_at = courierId ? new Date().toISOString() : null;
+      x.accepted_at = null;
       save();
     },
     async setDeliveryStatus(id, status) {
@@ -488,44 +493,82 @@ export function createDemoApi(): Api {
       const x = c.id ? db.couriers.find((y) => y.id === c.id) : undefined;
       if (x) Object.assign(x, { name: c.name, phone: c.phone ?? null, vehicle: c.vehicle ?? x.vehicle, active: c.active ?? x.active });
       else db.couriers.push({ id: uid(), name: c.name, phone: c.phone ?? null, vehicle: c.vehicle ?? "moto", active: true, on_shift: false,
-        lat: null, lng: null, accuracy: null, heading: null, speed: null, last_seen_at: null, token: null });
+        lat: null, lng: null, accuracy: null, heading: null, speed: null, last_seen_at: null, login_email: null });
       save();
     },
-    async createCourierLink(id) {
+    async inviteCourier(_rid, id, email) {
+      await wait();
       const x = db.couriers?.find((y) => y.id === id);
       if (!x) throw new Error("ENTREGADOR_INVALIDO");
-      x.token = "fme_demo_" + uid().replace(/-/g, "").slice(0, 16);
+      const clean = email.trim().toLowerCase();
+      if (db.couriers!.some((y) => y.id !== id && y.login_email === clean)) throw new Error("EMAIL_JA_USADO");
+      x.login_email = clean;
       save();
-      return x.token;
+      return { invited: true };
     },
-    async courierSession(token): Promise<CourierSession> {
-      const c = courierBy(token);
+    async unlinkCourierLogin(id) {
+      const x = db.couriers?.find((y) => y.id === id);
+      if (x) Object.assign(x, { login_email: null, on_shift: false, lat: null, lng: null, last_seen_at: null });
+      save();
+    },
+    async courierMe(): Promise<CourierSession | null> {
+      const c = meCourier();
+      if (!c) return null;
+      const today = localDay(new Date().toISOString());
+      const done = dels().filter((d) => d.courier_id === c.id && d.status === "entregue" && d.delivered_at && localDay(d.delivered_at) === today);
       return {
         courier: { id: c.id, name: c.name, on_shift: c.on_shift, vehicle: c.vehicle },
         restaurant: place(),
-        deliveries: dels().filter((d) => d.courier_id === c.id && ["atribuida", "a_caminho"].includes(d.status)),
+        deliveries: dels().filter((d) => d.courier_id === c.id && ["atribuida", "a_caminho"].includes(d.status))
+          .map((d) => ({ ...d, accepted_at: d.accepted_at ?? null,
+            customer_phone: d.accepted_at ? d.customer_phone : null, address_notes: d.accepted_at ? d.address_notes : null })),
+        today: { delivered: done.length, total_cents: done.reduce((a, d) => a + d.total_cents, 0) },
       };
     },
-    async courierSetShift(token, on) {
-      const c = courierBy(token);
+    async courierSetShift(on) {
+      const c = courierMust();
       c.on_shift = on;
       if (!on) Object.assign(c, { lat: null, lng: null, last_seen_at: null, real_until: 0 });
       save();
     },
-    async courierPing(token, p) {
-      const c = courierBy(token);
+    async courierPing(p) {
+      const c = courierMust();
       if (!c.on_shift) return false;
       Object.assign(c, { lat: p.lat, lng: p.lng, accuracy: p.accuracy ?? null, heading: p.heading ?? null, speed: p.speed ?? null,
         last_seen_at: new Date().toISOString(), real_until: Date.now() + 60000 });
       save();
       return true;
     },
-    async courierUpdateDelivery(token, id, status) {
-      const c = courierBy(token);
+    async courierRespond(id, accept, reason) {
+      await wait(200);
+      const c = courierMust();
+      const x = dels().find((y) => y.id === id && y.courier_id === c.id);
+      if (!x || x.status !== "atribuida" || x.accepted_at) throw new Error("TRANSICAO_INVALIDA");
+      if (accept) x.accepted_at = new Date().toISOString();
+      else Object.assign(x, { courier_id: null, status: "aguardando", assigned_at: null, accepted_at: null,
+        last_refusal: { courier_name: c.name, reason: reason?.trim() || null, at: new Date().toISOString() } });
+      save();
+    },
+    async courierPickup(id) {
+      await wait(200);
+      const c = courierMust();
       const x = dels().find((y) => y.id === id && y.courier_id === c.id);
       if (!x) throw new Error("ENTREGA_INVALIDA");
-      applyStatus(x, status);
+      if (!x.accepted_at) throw new Error("ACEITE_PENDENTE");
+      applyStatus(x, "a_caminho");
       save();
+    },
+    async courierDeliver(id, code) {
+      await wait(300);
+      const c = courierMust();
+      const x = dels().find((y) => y.id === id && y.courier_id === c.id);
+      if (!x || x.status !== "a_caminho") throw new Error("TRANSICAO_INVALIDA");
+      const n = attempts.get(id) ?? 0;
+      if (n >= 5) throw new Error("CODIGO_BLOQUEADO");
+      if (code.trim() !== x.confirm_code) { attempts.set(id, n + 1); return false; }
+      applyStatus(x, "entregue");
+      save();
+      return true;
     },
     async submitLead(lead) {
       await wait(500);
@@ -541,6 +584,7 @@ export function createDemoApi(): Api {
         short_code: d.short_code, status: d.status, restaurant: restaurant.name, restaurant_lat: HOME[0], restaurant_lng: HOME[1],
         dest_lat: d.dest_lat, dest_lng: d.dest_lng, courier_name: c ? c.name.split(" ")[0] : null, vehicle: c?.vehicle ?? null,
         courier_lat: show ? c!.lat : null, courier_lng: show ? c!.lng : null, courier_seen_at: show ? c!.last_seen_at : null,
+        confirm_code: ["aguardando", "atribuida", "a_caminho"].includes(d.status) ? d.confirm_code ?? null : null,
         created_at: d.created_at, picked_up_at: d.picked_up_at, delivered_at: d.delivered_at,
       };
     },

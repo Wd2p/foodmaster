@@ -29,12 +29,14 @@ export default function AdminLayout() {
   const [list, setList] = useState<MyRestaurant[] | null>(null);
   const [current, setCurrent] = useState<MyRestaurant | null>(null);
   const [email, setEmail] = useState<string | null>(null);
+  const [isCourier, setIsCourier] = useState(false);
 
   useEffect(() => {
     api.currentUserEmail().then(async (e) => {
       setEmail(e);
       if (!e) return setList([]);
       const rs = await api.myRestaurants();
+      if (!rs.length) setIsCourier(!!(await api.courierMe().catch(() => null))); // entregador tem login, mas não é membro
       setList(rs);
       const saved = localStorage.getItem("fm_restaurant");
       setCurrent(rs.find((r) => r.id === saved) ?? rs[0] ?? null);
@@ -43,6 +45,7 @@ export default function AdminLayout() {
 
   if (list === null) return <Spinner />;
   if (!email) return <Navigate to="/admin/login" replace />;
+  if (!current && isCourier) return <Navigate to="/entregador" replace />;
   if (!current) return <div className="p-10 text-center text-muted-foreground">Seu usuário ainda não está vinculado a nenhum restaurante. Fale com a agência.</div>;
 
   if (current.role === "kitchen") return <Navigate to="/cozinha" replace />; // cozinha usa só a tela dela

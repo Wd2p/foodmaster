@@ -14,7 +14,8 @@ Produto da agência (EAR Company / Food Scalle) para restaurantes clientes. SaaS
 | App do garçom (mesas, status dos pedidos, cardápio, lançar pedido na mesa, IA) | `/garcom` (acesso "Garçom" cai direto nele) | pronto (demo + testes de banco) |
 | Página de vendas com formulário de demonstração (leads com UTM, LGPD) | `/` | pronto (demo + testes de banco) |
 | Pedidos do salão | `/admin/pedidos` | pronto |
-| Entregas (mapa ao vivo, entregadores, rastreio) | `/admin/entregas`, app `/entregador/:link`, cliente `/entrega/:token` | pronto, falta testar com celular real |
+| Entregas (mapa ao vivo, entregadores, rastreio) | `/admin/entregas`, app `/entregador` (login próprio), cliente `/entrega/:token` | pronto, falta testar com celular real |
+| App do entregador v2: login por e-mail (sem link), aceitar/recusar com motivo, código de 4 dígitos para concluir (5 tentativas), aviso sonoro e vibração, resumo do dia | `/entregador`; acesso em Configurações → Entregadores → Dar acesso | pronto (demo + testes de banco) |
 | Cardápio (produtos, fotos, vídeos) | `/admin/cardapio` | pronto |
 | iFood/99Food (lançamento manual) | `/admin/delivery` | fase 1 (CSV/API na fase 2) |
 | Configurações: restaurante, equipe (acessos + garçons + mesas/QR), entregadores, impressoras | `/admin/configuracoes?aba=…`, Edge Function `equipe-convite` | pronto |
@@ -45,6 +46,8 @@ Identidade: fontes Fraunces / Hanken Grotesk / IBM Plex Mono e símbolo "F" do F
 - Pagamento: no caixa ou com o garçom (o app não cobra).
 
 ## Entregas: limites conhecidos
+- O entregador NÃO é membro do restaurante: entra com login próprio (vínculo `couriers.user_id`) e só enxerga as próprias entregas; telefone e complemento do cliente aparecem só depois de aceitar.
+- O aviso sonoro depende do navegador: toca com a página aberta e depois do primeiro toque na tela. Com a tela bloqueada, só app nativo/push (fase futura).
 - A localização vem do navegador do celular do entregador: só é enviada com o turno ativo **e a página aberta**. Rastreio em segundo plano com a tela bloqueada exige app nativo (fase futura).
 - Mapa: Leaflet + OpenStreetMap. O provedor de mapa padrão é o CARTO (`VITE_MAP_TILE_URL`/`VITE_MAP_TILE_ATTRIBUTION` trocam). Para uso comercial em escala, contratar um plano de mapas (CARTO, MapTiler, Stadia etc.).
 - Tempo de chegada é estimativa (linha reta × 1,35 na velocidade média do veículo), não rota real.

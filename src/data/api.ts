@@ -27,10 +27,14 @@ export interface Api {
   getDeliveryTracking(publicToken: string): Promise<DeliveryTracking | null>;
 
   // ----- app do entregador (sem login, por link) -----
-  courierSession(token: string): Promise<CourierSession>;
-  courierSetShift(token: string, on: boolean): Promise<void>;
-  courierPing(token: string, pos: CourierPosition): Promise<boolean>;
-  courierUpdateDelivery(token: string, deliveryId: string, status: "a_caminho" | "entregue"): Promise<void>;
+  // App do entregador (login próprio; o entregador não é membro do restaurante)
+  courierMe(): Promise<CourierSession | null>;
+  courierSetShift(on: boolean): Promise<void>;
+  courierPing(pos: CourierPosition): Promise<boolean>;
+  courierRespond(deliveryId: string, accept: boolean, reason?: string): Promise<void>;
+  courierPickup(deliveryId: string): Promise<void>;
+  /** true = concluída; false = código errado */
+  courierDeliver(deliveryId: string, code: string): Promise<boolean>;
 
   // ----- equipe -----
   signIn(email: string, password: string): Promise<void>;
@@ -60,7 +64,8 @@ export interface Api {
   assignDelivery(deliveryId: string, courierId: string | null): Promise<void>;
   setDeliveryStatus(deliveryId: string, status: DeliveryStatus): Promise<void>;
   saveCourier(restaurantId: string, c: Partial<Courier> & { name: string }): Promise<void>;
-  createCourierLink(courierId: string): Promise<string>;
+  inviteCourier(restaurantId: string, courierId: string, email: string): Promise<{ invited: boolean }>;
+  unlinkCourierLogin(courierId: string): Promise<void>;
 
   /** Garçom lança pedido na mesa (mesma comanda/cozinha do cliente; atribuído ao garçom logado). */
   staffPlaceOrder(tableId: string, items: CartLine[], notes: string | null): Promise<PlacedOrder>;
@@ -110,7 +115,11 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("ULTIMO_DONO")) return "O restaurante precisa de pelo menos um dono.";
   if (msg.includes("NAO_ALTERA_PROPRIO_ACESSO")) return "Você não pode alterar o seu próprio acesso.";
   if (msg.includes("CONVITE_FALHOU")) return "Não foi possível enviar o convite. Confira o e-mail.";
-  if (msg.includes("LINK_INVALIDO")) return "Este link de entregador não vale mais. Peça um novo ao restaurante.";
+  if (msg.includes("NAO_E_ENTREGADOR")) return "Este login não está cadastrado como entregador. Fale com o restaurante.";
+  if (msg.includes("CODIGO_ERRADO")) return "Código de confirmação incorreto.";
+  if (msg.includes("ACEITE_PENDENTE")) return "Aceite a entrega antes de sair.";
+  if (msg.includes("CODIGO_BLOQUEADO")) return "Muitas tentativas com código errado. Peça ao restaurante para concluir a entrega.";
+  if (msg.includes("EMAIL_JA_USADO")) return "Este e-mail já é usado por outro entregador.";
   if (msg.includes("ENTREGA_JA_SAIU")) return "Essa entrega já saiu; não dá para trocar o entregador.";
   if (msg.includes("ENTREGA_NAO_EDITAVEL")) return "Essa entrega já saiu e não pode ser editada.";
   if (msg.includes("DADOS_INVALIDOS")) return "Preencha nome e endereço.";
