@@ -3,12 +3,12 @@
 import { splitEqually } from "../../supabase/functions/_shared/split";
 import type { Api } from "./api";
 import type {
-  Category, ChannelDay, DiningTable, ExternalSale, OrderStatus, Printer, Product, StaffMember, StaffOrder, TopProduct,
+  Category, ChannelDay, DiningTable, ExternalSale, OrderStatus, Printer, Product, StaffMember, StaffOrder, TablesOverview, TopProduct,
   WaiterCommission,
 } from "./types";
 
 const RID = "demo-restaurant";
-const KEY = "foodmaster-demo-v1";
+const KEY = "foodmaster-demo-v2";
 
 interface DemoOrder extends StaffOrder {
   public_token: string;
@@ -24,6 +24,8 @@ interface Store {
   orders: DemoOrder[];
   external: (ExternalSale & { items: { name: string; quantity: number; total_cents: number; product_id: string | null }[] })[];
   printers: Printer[];
+  tabs?: Record<string, { id: string; opened_at: string; notes: string | null; people_count: number | null }>;
+  closedTabs?: { table_id: string; closed_at: string; total_cents: number }[];
 }
 
 const uid = () => crypto.randomUUID();
@@ -103,11 +105,35 @@ function seed(): Store {
       });
     }
   }
+  // mesas abertas agora (para demonstrar o módulo Mesas)
+  const tabs: Store["tabs"] = {};
+  const openPlan: [number, [number, number, string | null][], OrderStatus[], string | null, number][] = [
+    [1, [[3, 2, "uma mal passada"], [10, 2, null]], ["entregue", "em_preparo"], "Aniversário: trazer vela com a sobremesa", 4],
+    [2, [[5, 1, null], [12, 1, "sem gelo"]], ["recebido"], null, 2],
+    [4, [[1, 1, null], [6, 1, null], [7, 1, "sem cebola"], [11, 3, null]], ["entregue", "pronto"], "Cliente alérgico a camarão", 3],
+    [6, [[0, 2, null], [10, 2, null]], ["entregue"], null, 2],
+    [9, [[8, 2, null]], ["recebido"], "Pediu a conta dividida em 2", 2],
+  ];
+  openPlan.forEach(([ti, lines, statuses, note, people], k) => {
+    const t = tables[ti];
+    const opened = now - (95 - k * 17) * 60000;
+    tabs[t.id] = { id: t.id, opened_at: new Date(opened).toISOString(), notes: note, people_count: people };
+    statuses.forEach((st, oi) => {
+      const chunk = oi === 0 ? lines.slice(0, Math.ceil(lines.length / statuses.length)) : lines.slice(Math.ceil(lines.length / statuses.length));
+      const items = chunk.map(([pi, q, n]) => ({ product_id: products[pi].id, name_snapshot: products[pi].name, quantity: q, notes: n, print_sector: products[pi].print_sector ?? "cozinha" as const, unit_price_cents: products[pi].price_cents }));
+      const created = new Date(opened + oi * 25 * 60000).toISOString();
+      orders.push({ id: uid(), public_token: uid(), short_code: String(k * 2 + oi + 1).padStart(3, "0"), status: st, channel: "salao", table_id: t.id, table_label: t.label,
+        waiter_id: t.waiter_id, customer_name: null, notes: null, tab_open: true, subtotal_cents: items.reduce((a, i) => a + i.unit_price_cents * i.quantity, 0),
+        created_at: created, status_changed_at: created, items });
+    });
+  });
+  const closedTabs = [{ table_id: tables[3].id, closed_at: new Date(now - 40 * 60000).toISOString(), total_cents: 23870 }, { table_id: tables[7].id, closed_at: new Date(now - 15 * 60000).toISOString(), total_cents: 15180 }];
+
   const printers: Printer[] = [
     { id: uid(), name: "Cozinha", sector: "cozinha", connection: "network", host: "192.168.0.50", port: 9100, paper_width_mm: 80, copies: 1, active: true },
     { id: uid(), name: "Bar", sector: "bar", connection: "network", host: "192.168.0.51", port: 9100, paper_width_mm: 58, copies: 1, active: true },
   ];
-  return { categories: c, products, staff, tables, orders, external, printers };
+  return { categories: c, products, staff, tables, orders, external, printers, tabs, closedTabs };
 }
 
 function load(): Store {
@@ -254,6 +280,51 @@ export function createDemoApi(): Api {
       Object.assign(restaurant, s);
     },
     async setMetaCapiToken() { await wait(); },
+
+    async tablesOverview(): Promise<TablesOverview> {
+      db.tabs ??= {};
+      db.closedTabs ??= [];
+      const fee = restaurant.service_fee_pct;
+      const today = localDay(new Date().toISOString());
+      const closed = db.closedTabs.filter((c) => localDay(c.closed_at) === today);
+      return {
+        service_fee_pct: fee,
+        closed_today: closed.length,
+        closed_today_total_cents: closed.reduce((a, c) => a + c.total_cents, 0),
+        tables: db.tables.filter((t) => t.active).map((t) => {
+          const orders = db.orders.filter((o) => o.table_id === t.id && o.tab_open).sort((a, b) => a.created_at.localeCompare(b.created_at));
+          const meta = db.tabs![t.id];
+          const valid = orders.filter((o) => o.status !== "cancelado");
+          const subtotal = valid.reduce((a, o) => a + o.subtotal_cents, 0);
+          const sfee = Math.round((subtotal * fee) / 100);
+          return {
+            id: t.id, label: t.label, seats: t.seats, waiter_name: db.staff.find((s) => s.id === t.waiter_id)?.name ?? null,
+            tab: orders.length === 0 ? null : {
+              id: t.id, opened_at: meta?.opened_at ?? orders[0].created_at, people_count: meta?.people_count ?? null, notes: meta?.notes ?? null,
+              subtotal_cents: subtotal, service_fee_cents: sfee, total_cents: subtotal + sfee,
+              pending_orders: valid.filter((o) => o.status !== "entregue").length,
+              orders: orders.map((o) => ({ code: o.short_code, status: o.status, created_at: o.created_at, customer_name: o.customer_name, notes: o.notes,
+                items: o.items.map((i) => ({ name: i.name_snapshot, quantity: i.quantity, unit_price_cents: i.unit_price_cents, notes: i.notes })) })),
+            },
+          };
+        }),
+      };
+    },
+    async setTabInfo(tableId, notes, people) {
+      db.tabs ??= {};
+      const cur = db.tabs[tableId] ?? { id: tableId, opened_at: new Date().toISOString(), notes: null, people_count: null };
+      db.tabs[tableId] = { ...cur, notes, people_count: people };
+      save();
+    },
+    async closeTab(tableId) {
+      const orders = db.orders.filter((o) => o.table_id === tableId && o.tab_open);
+      const subtotal = orders.filter((o) => o.status !== "cancelado").reduce((a, o) => a + o.subtotal_cents, 0);
+      orders.forEach((o) => { o.tab_open = false; });
+      db.closedTabs ??= [];
+      db.closedTabs.push({ table_id: tableId, closed_at: new Date().toISOString(), total_cents: subtotal + Math.round((subtotal * restaurant.service_fee_pct) / 100) });
+      if (db.tabs) delete db.tabs[tableId];
+      save();
+    },
 
     async listOrders(_rid, since) {
       return db.orders.filter((o) => o.created_at >= since).map(({ public_token: _p, table_id: _t, tab_open: _o, ...o }) => o);

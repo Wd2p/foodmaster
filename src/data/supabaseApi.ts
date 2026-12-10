@@ -74,6 +74,14 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       await rpc("set_meta_capi_token", { p_restaurant: rid, p_token: token, p_test_code: testCode ?? null });
     },
 
+    tablesOverview: (rid) => rpc("tables_overview", { p_restaurant: rid }),
+    async setTabInfo(tabId, notes, people) {
+      await rpc("set_tab_info", { p_tab_id: tabId, p_notes: notes, p_people: people });
+    },
+    async closeTab(tabId, paymentNote) {
+      await rpc("close_tab", { p_tab_id: tabId, p_people: null, p_payment_note: paymentNote });
+    },
+
     async listOrders(rid, since) {
       const rows = must(
         await sb

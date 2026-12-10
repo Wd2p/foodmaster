@@ -17,6 +17,7 @@ const DeliveryPage = lazy(() => import("@/pages/admin/DeliveryPage"));
 const TeamPage = lazy(() => import("@/pages/admin/TeamPage"));
 const PrintersPage = lazy(() => import("@/pages/admin/PrintersPage"));
 const SettingsPage = lazy(() => import("@/pages/admin/SettingsPage"));
+const TablesPage = lazy(() => import("@/pages/admin/TablesPage"));
 
 captureTracking();
 
@@ -32,6 +33,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="pedidos" replace />} />
             <Route path="painel" element={<DashboardPage />} />
+            <Route path="mesas" element={<TablesPage />} />
             <Route path="pedidos" element={<OrdersPage />} />
             <Route path="cardapio" element={<MenuAdminPage />} />
             <Route path="delivery" element={<DeliveryPage />} />

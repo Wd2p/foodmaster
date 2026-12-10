@@ -1,7 +1,7 @@
 import type {
   AssistantReply, CartLine, Category, ChannelDay, ChatMessage, DiningTable, ExternalSale, MyRestaurant,
   OrderStatus, OrderStatusView, PlacedOrder, Printer, Product, StaffMember, StaffOrder, TableMenu, TableTab,
-  TopProduct, Tracking, WaiterCommission, RestaurantSettings,
+  TopProduct, Tracking, WaiterCommission, RestaurantSettings, TablesOverview,
 } from "./types";
 
 /** Contrato único de dados. Há duas implementações: Supabase (produção) e Demo (navegador). */
@@ -26,6 +26,10 @@ export interface Api {
   getSettings(restaurantId: string): Promise<RestaurantSettings>;
   saveSettings(restaurantId: string, s: Partial<RestaurantSettings>): Promise<void>;
   setMetaCapiToken(restaurantId: string, token: string, testCode?: string): Promise<void>;
+
+  tablesOverview(restaurantId: string): Promise<TablesOverview>;
+  setTabInfo(tabId: string, notes: string | null, people: number | null): Promise<void>;
+  closeTab(tabId: string, paymentNote: string | null): Promise<void>;
 
   listOrders(restaurantId: string, sinceIso: string): Promise<StaffOrder[]>;
   subscribeOrders(restaurantId: string, onChange: () => void): () => void;

@@ -120,6 +120,38 @@ export interface RestaurantSettings {
   ai_enabled: boolean;
 }
 
+export interface TableOverviewOrder {
+  code: string;
+  status: OrderStatus;
+  created_at: string;
+  customer_name: string | null;
+  notes: string | null;
+  items: { name: string; quantity: number; unit_price_cents: number; notes: string | null }[];
+}
+export interface TableOverview {
+  id: string;
+  label: string;
+  seats: number;
+  waiter_name: string | null;
+  tab: null | {
+    id: string;
+    opened_at: string;
+    people_count: number | null;
+    notes: string | null;
+    subtotal_cents: number;
+    service_fee_cents: number;
+    total_cents: number;
+    pending_orders: number;
+    orders: TableOverviewOrder[];
+  };
+}
+export interface TablesOverview {
+  service_fee_pct: number;
+  closed_today: number;
+  closed_today_total_cents: number;
+  tables: TableOverview[];
+}
+
 // ---------- equipe ----------
 export interface MyRestaurant {
   id: string;
