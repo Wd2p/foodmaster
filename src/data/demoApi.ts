@@ -374,6 +374,8 @@ export function createDemoApi(): Api {
 
     async signIn() { await wait(); },
     async signOut() { /* demo */ },
+    async requestPasswordReset() { await wait(); },
+    async updatePassword() { await wait(); },
     async currentUserEmail() { return "demo@foodmaster.app"; },
     async myRestaurants() { return [{ id: RID, name: restaurant.name, slug: restaurant.slug, role: "owner" }]; },
 

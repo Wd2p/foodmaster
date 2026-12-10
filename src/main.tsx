@@ -9,6 +9,7 @@ import "./styles.css";
 const MenuPage = lazy(() => import("@/pages/cliente/MenuPage"));
 const OrderStatusPage = lazy(() => import("@/pages/cliente/OrderStatusPage"));
 const LoginPage = lazy(() => import("@/pages/admin/LoginPage"));
+const NewPasswordPage = lazy(() => import("@/pages/admin/NewPasswordPage"));
 const AdminLayout = lazy(() => import("@/pages/admin/AdminLayout"));
 const DashboardPage = lazy(() => import("@/pages/admin/DashboardPage"));
 const OrdersPage = lazy(() => import("@/pages/admin/OrdersPage"));
@@ -35,6 +36,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/entregador/:token" element={<CourierApp />} />
           <Route path="/entrega/:token" element={<TrackingPage />} />
           <Route path="/admin/login" element={<LoginPage />} />
+          <Route path="/admin/nova-senha" element={<NewPasswordPage />} />
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="pedidos" replace />} />
             <Route path="painel" element={<DashboardPage />} />

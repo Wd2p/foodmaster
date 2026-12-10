@@ -29,6 +29,8 @@ export interface Api {
   // ----- equipe -----
   signIn(email: string, password: string): Promise<void>;
   signOut(): Promise<void>;
+  requestPasswordReset(email: string): Promise<void>;
+  updatePassword(password: string): Promise<void>;
   currentUserEmail(): Promise<string | null>;
   myRestaurants(): Promise<MyRestaurant[]>;
 
@@ -102,6 +104,10 @@ export function friendlyError(e: unknown): string {
   if (msg.includes("ENTREGA_JA_SAIU")) return "Essa entrega já saiu; não dá para trocar o entregador.";
   if (msg.includes("ENTREGA_NAO_EDITAVEL")) return "Essa entrega já saiu e não pode ser editada.";
   if (msg.includes("DADOS_INVALIDOS")) return "Preencha nome e endereço.";
+  if (/rate limit|too many/i.test(msg)) return "Muitas tentativas seguidas. Aguarde alguns minutos.";
+  if (/email not confirmed/i.test(msg)) return "Confirme seu e-mail pelo link do convite antes de entrar.";
+  if (/failed to fetch|network/i.test(msg)) return "Sem conexão. Verifique a internet e tente de novo.";
+  if (/password should be|weak/i.test(msg)) return "Senha fraca. Use pelo menos 8 caracteres.";
   if (msg.includes("Invalid login")) return "E-mail ou senha incorretos.";
   return "Algo deu errado. Tente novamente.";
 }

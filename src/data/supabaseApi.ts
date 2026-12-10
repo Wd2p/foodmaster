@@ -43,6 +43,14 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) throw error;
     },
+    async requestPasswordReset(email) {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/admin/nova-senha` });
+      if (error) throw new Error(error.message);
+    },
+    async updatePassword(password) {
+      const { error } = await sb.auth.updateUser({ password });
+      if (error) throw new Error(error.message);
+    },
     async signOut() {
       await sb.auth.signOut();
     },
@@ -118,7 +126,7 @@ export function createSupabaseApi(url: string, anonKey: string): Api {
     listMembers: (rid) => rpc("list_members", { p_restaurant: rid }),
     async inviteMember(rid, email, role) {
       const { data, error } = await sb.functions.invoke("equipe-convite", {
-        body: { restaurant_id: rid, email, role, redirect_to: `${location.origin}/admin/login` },
+        body: { restaurant_id: rid, email, role, redirect_to: `${location.origin}/admin/nova-senha` },
       });
       if (error) {
         const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
